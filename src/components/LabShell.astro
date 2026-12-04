@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+interface Props { n: string; title: string; note?: string }
+const { n, title, note } = Astro.props;
+---
+<Base title={`Lab ${n} — ${title}`} lang="en">
+  <div class="lab-bar">
+    <a class="mono" href="/lab/opening/">← Lab</a>
+    <span class="mono">{n} · {title}</span>
+    <span class="mono muted">{note}</span>
+  </div>
+  <div class="lab-stage" data-stage><slot /></div>
+</Base>
+
+<style is:global>
+  .lab-bar { position: sticky; top: 3.4rem; z-index: 25; display: flex; justify-content: space-between; gap: 1rem; padding: .55rem var(--gutter); background: color-mix(in srgb, var(--white) 90%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); height: 2.3rem; align-items: center; overflow: hidden; white-space: nowrap; }
+  .lab-bar .muted { color: var(--muted); overflow: hidden; text-overflow: ellipsis; }
+  .lab-bar a { text-decoration: none; }
+  .lab-bar a:hover { color: var(--blue); }
+  .lab-stage { position: relative; height: calc(100svh - 5.7rem); min-height: 28rem; overflow: hidden; }
+  .lab-stage .lab-name { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; z-index: 5; }
+  .lab-stage .lab-name h1.name { font-size: clamp(2.6rem, 14vw, 14rem); text-align: left; }
+  @media (max-width: 640px) { .lab-bar .muted { display: none; } .lab-stage .lab-name h1.name { font-size: 19vw; } }
+</style>

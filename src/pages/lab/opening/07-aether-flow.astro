@@ -1,0 +1,59 @@
+---
+import LabShell from '../../../components/LabShell.astro';
+import OutlinedName from '../../../components/OutlinedName.astro';
+import { ui } from '../../../data/ui';
+const t = ui.en;
+---
+<LabShell n="07" title="Aether Flow" note="Move through the network · hover the name">
+  <div class="flow" id="stage07">
+    <canvas aria-hidden="true"></canvas>
+
+    <div class="content">
+      <p class="mono meta fade" style="--i:0">{t.meta}</p>
+      <div class="namewrap fade" style="--i:1"><OutlinedName /></div>
+      <div class="bottom">
+        <p class="statement fade" style="--i:2">{t.statement.a}<span class="script accent">{t.statement.accent}</span>{t.statement.b}</p>
+        <div class="fade" style="--i:3">
+          <button class="cta" type="button" data-index-toggle aria-controls="index">
+            <span class="script">{t.openIndex}</span>
+            <span class="mono small key">I</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</LabShell>
+
+<script>
+  import { initAetherFlow } from '../../../scripts/aether-flow';
+  import { initProximityName } from '../../../scripts/outlined-name';
+  document.addEventListener('astro:page-load', () => {
+    const s = document.getElementById('stage07');
+    if (!s) return;
+    initAetherFlow(s);
+    initProximityName(s);
+  });
+</script>
+
+<style>
+  .flow { position: absolute; inset: 0; background: var(--white); overflow: hidden; }
+  canvas { position: absolute; inset: 0; display: block; }
+  .flow { --name-ink: var(--blue); }
+  .content { position: relative; z-index: 2; height: 100%; display: grid; grid-template-rows: auto 1fr auto; padding: 1.4rem var(--gutter) 1.6rem; pointer-events: none; }
+  .content > * { pointer-events: auto; }
+  .namewrap { align-self: center; }
+  .content :global(h1.name) { font-size: clamp(3.4rem, 19.5vw, 21rem); text-align: left; }
+  .bottom { display: flex; justify-content: space-between; align-items: end; gap: 2rem; flex-wrap: wrap; }
+  .meta { margin: 0; color: var(--muted); justify-self: start; }
+  .statement { margin: 0; max-width: 24ch; font-size: clamp(1.35rem, 1rem + 1.6vw, 2.3rem); line-height: 1.12; letter-spacing: -0.02em; letter-spacing: -0.015em; font-weight: 500; color: var(--black); }
+  .accent { color: var(--blue); font-size: 1.5em; line-height: .8; display: inline-block; letter-spacing: 0; margin: 0 .04em; vertical-align: -.06em; }
+  .cta { display: inline-flex; align-items: baseline; gap: .9rem; background: none; border: 0; border-bottom: 1px solid var(--blue); padding: .2rem 0; cursor: pointer; color: var(--blue); transition: padding .3s var(--ease), color .2s; }
+  .cta .script { font-size: clamp(2.2rem, 4vw, 3.2rem); }
+  .cta .key { border: 1px solid var(--blue); padding: .1rem .4rem; border-radius: 4px; }
+  .cta:hover { padding-right: .8rem; color: var(--black); }
+  /* staggered fade-up, as in the original: delay = i × .2s + .5s */
+  .fade { opacity: 0; transform: translateY(20px); animation: fade-up .8s ease-in-out forwards; animation-delay: calc(var(--i) * .2s + .5s); }
+  @keyframes fade-up { to { opacity: 1; transform: none; } }
+  @media (max-width: 640px) { .bottom { flex-direction: column; align-items: flex-start; gap: 1rem; } }
+  @media (prefers-reduced-motion: reduce) { .fade { animation: none; opacity: 1; transform: none; } }
+</style>

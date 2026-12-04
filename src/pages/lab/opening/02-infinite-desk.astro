@@ -1,0 +1,58 @@
+---
+import LabShell from '../../../components/LabShell.astro';
+import OutlinedName from '../../../components/OutlinedName.astro';
+import { nodes } from '../../../data/graph';
+const words = nodes.filter((n) => n.kind === 'interest').map((n) => n.label.en);
+---
+<LabShell n="02" title="The Infinite Desk" note="Drag fragments · drag the desk to pan · overlaps reveal relations">
+  <div class="desk" id="stage02" data-words={JSON.stringify(words)}>
+    <div class="dots"></div>
+    <div class="world" data-world>
+      <div class="center-name"><OutlinedName /></div>
+      <svg class="rel" data-rel aria-hidden="true"></svg>
+    </div>
+    <div class="controls">
+      <button class="mono" type="button" data-act="scatter">Scatter</button>
+      <button class="mono" type="button" data-act="tidy">Tidy</button>
+      <button class="mono" type="button" data-act="center">Recentre</button>
+      <span class="mono count"><span data-overlaps>00</span> overlaps</span>
+    </div>
+  </div>
+</LabShell>
+
+<script>
+  import { initDesk } from '../../../scripts/lab/02-infinite-desk';
+  document.addEventListener('astro:page-load', () => {
+    const s = document.getElementById('stage02');
+    if (s) initDesk(s, JSON.parse(s.dataset.words!));
+  });
+</script>
+
+<style>
+  .desk { position: absolute; inset: 0; cursor: grab; touch-action: none; background: var(--white); }
+  .desk.panning { cursor: grabbing; }
+  .dots { position: absolute; inset: 0; background: radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--black) 22%, transparent) 1px, transparent 0) 0 0 / 34px 34px; background-position: var(--px, 0) var(--py, 0); pointer-events: none; }
+  .world { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
+  .center-name { position: absolute; left: 0; top: 0; translate: -50% -50%; pointer-events: none; width: max-content; z-index: 0; }
+  .center-name :global(h1.name) { font-size: clamp(2.6rem, 12vw, 12rem); }
+  .world :global(.item) { position: absolute; left: 0; top: 0; cursor: grab; touch-action: none; will-change: translate; outline: none; mix-blend-mode: multiply; filter: drop-shadow(0 1px 0 rgba(11,11,14,.15)); transition: filter .25s; }
+  .world :global(.item.lift) { cursor: grabbing; filter: drop-shadow(0 14px 22px rgba(11,11,14,.22)); mix-blend-mode: normal; }
+  .world :global(.item:focus-visible) { outline: 2px solid var(--blue); outline-offset: 4px; }
+  .world :global(.art) { width: 100%; height: 100%; }
+  .world :global(.art svg) { display: block; width: 100%; height: 100%; }
+  .world :global(.tag) { position: absolute; left: 6px; bottom: 5px; font-size: .62rem; color: var(--white); mix-blend-mode: difference; }
+  .world :global(.word) { width: 100%; height: 100%; display: grid; place-items: center; font-weight: 800; letter-spacing: -0.03em; font-size: clamp(1rem, 2.3vw, 2rem); }
+  .world :global(.word.blue) { background: var(--blue); color: var(--white); }
+  .world :global(.word.ink) { background: var(--white); color: var(--black); border: 1.5px solid var(--black); }
+  .world :global(.shape) { width: 100%; height: 100%; }
+  .world :global(.shape.circle) { background: var(--blue); border-radius: 50%; }
+  .world :global(.shape.arch) { background: var(--black); border-radius: 999px 999px 0 0; }
+  .world :global(.shape.bar) { background: var(--black); }
+  .world :global(.shape.ring) { border: 2px solid var(--black); border-radius: 50%; }
+  .world :global(.shape.cross) { background: linear-gradient(var(--blue), var(--blue)) center / 100% 3px no-repeat, linear-gradient(var(--blue), var(--blue)) center / 3px 100% no-repeat; }
+  .rel { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; z-index: 9999; }
+  .controls { position: absolute; left: var(--gutter); bottom: 1rem; display: flex; gap: .5rem; align-items: center; z-index: 20; flex-wrap: wrap; }
+  .controls button { background: var(--white); border: 1px solid var(--black); border-radius: 999px; padding: .35rem .9rem; cursor: pointer; transition: background .2s, color .2s; }
+  .controls button:hover { background: var(--blue); color: var(--white); border-color: var(--blue); }
+  .count { margin-left: .6rem; color: var(--muted); }
+</style>

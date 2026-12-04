@@ -1,0 +1,92 @@
+---
+import Base from '../../../layouts/Base.astro';
+import OutlinedName from '../../../components/OutlinedName.astro';
+import { nodes } from '../../../data/graph';
+const labels = nodes.map((n) => n.label.en);
+---
+<Base title="Lab — Opening prototypes" lang="en">
+  <div class="lab">
+    <header class="intro">
+      <p class="mono">Lab · Opening prototypes</p>
+      <p class="muted">Two ways to make the name itself the interaction. The homepage is unchanged until one is chosen.</p>
+    </header>
+
+    <!-- A -->
+    <section class="demo" aria-labelledby="a-h">
+      <div class="label">
+        <span class="mono">A</span>
+        <h2 id="a-h">The thread</h2>
+        <p class="muted">One thin blue thread runs through the name. Drag its three handles (or focus one and use the arrow keys) and every letter it crosses fills with blue. Left alone, it sways gently until you take hold of it.</p>
+      </div>
+      <div class="stage thread-stage" id="thread-stage">
+        <OutlinedName />
+        <svg class="thread" data-thread aria-label="Thread through the name">
+          <path class="t" fill="none" />
+          {[0, 1, 2].map((i) => (
+            <g data-h class="handle" tabindex="0" role="button" aria-label={`Thread handle ${i + 1} of 3. Arrow keys move it.`}>
+              <circle class="hit" r="26" />
+              <circle class="ring" r="11" />
+              <circle class="core" r="5" />
+            </g>
+          ))}
+        </svg>
+      </div>
+    </section>
+
+    <hr class="rule" />
+
+    <!-- B -->
+    <section class="demo" aria-labelledby="b-h">
+      <div class="label">
+        <span class="mono">B</span>
+        <h2 id="b-h">Inside the letters</h2>
+        <p class="muted">The name is an empty outline. Move across it and, inside the glyphs only, rows of small mono words drift into view, then fade behind you. The words are just the labels from the index map. Nothing is claimed.</p>
+      </div>
+      <div class="stage inside-stage" id="inside-host" data-labels={JSON.stringify(labels)}>
+        <OutlinedName />
+      </div>
+    </section>
+  </div>
+</Base>
+
+<script>
+  import { initThread } from '../../../scripts/thread';
+  import { initInside } from '../../../scripts/inside-letters';
+  document.addEventListener('astro:page-load', () => {
+    const a = document.getElementById('thread-stage');
+    if (a) initThread(a);
+    const b = document.getElementById('inside-host');
+    if (b) initInside(b, JSON.parse(b.dataset.labels!));
+  });
+</script>
+
+<style>
+  .lab { padding-bottom: 6rem; }
+  .intro { padding: 1.6rem var(--gutter) 0; display: grid; gap: .4rem; }
+  .intro p { margin: 0; }
+  .muted { color: var(--muted); }
+  .demo { padding: clamp(2.5rem, 6vw, 5rem) var(--gutter); display: grid; gap: 2rem; }
+  .label { display: grid; grid-template-columns: 3rem 1fr; gap: .4rem 1rem; align-items: baseline; }
+  .label h2 { margin: 0; font-size: var(--step-2); letter-spacing: -0.03em; line-height: 1; }
+  .label p { grid-column: 2; max-width: 62ch; margin: .4rem 0 0; }
+  .stage { position: relative; padding: clamp(2.5rem, 7vw, 6rem) 0; }
+  .stage :global(.name) { position: relative; z-index: 1; }
+
+  /* A */
+  .thread { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; overflow: visible; }
+  .thread .t { stroke: var(--blue); stroke-width: 1.6; stroke-linecap: round; }
+  .handle { pointer-events: auto; cursor: grab; touch-action: none; outline: none; }
+  .handle.drag { cursor: grabbing; }
+  .handle .hit { fill: transparent; }
+  .handle .ring { fill: var(--white); stroke: var(--blue); stroke-width: 1.4; transition: r .3s var(--ease), fill .3s; }
+  .handle .core { fill: var(--blue); }
+  .handle:hover .ring, .handle.drag .ring { r: 15; fill: color-mix(in srgb, var(--blue) 12%, var(--white)); }
+  .handle:focus-visible .ring { stroke-width: 3; stroke-dasharray: 3 3; }
+
+  /* B */
+  .inside-stage { touch-action: pan-y; cursor: crosshair; }
+  .inside-stage :global(svg.inside) { display: block; width: 100%; height: auto; overflow: visible; }
+  .inside-stage :global(.row) { animation: slide var(--d, 20s) linear infinite; }
+  @keyframes slide { to { transform: translateX(calc(var(--shift, 0px) * -1)); } }
+  @media (prefers-reduced-motion: reduce) { .inside-stage :global(.row) { animation: none; } }
+</style>

@@ -1,0 +1,31 @@
+---
+import LabShell from '../../../components/LabShell.astro';
+import OutlinedName from '../../../components/OutlinedName.astro';
+---
+<LabShell n="06" title="The Personal Universe" note="Drag to rotate · hover a form to open it and see what it relates to">
+  <div class="uni" id="stage06" tabindex="0" aria-label="Interactive 3D scene. Drag or use the arrow keys to rotate.">
+    <canvas data-back aria-hidden="true"></canvas>
+    <div class="lab-name name-mid"><OutlinedName /></div>
+    <canvas data-front aria-hidden="true"></canvas>
+    <p class="mono caption" data-caption hidden></p>
+  </div>
+</LabShell>
+
+<script>
+  import { initUniverse } from '../../../scripts/lab/06-personal-universe';
+  document.addEventListener('astro:page-load', () => {
+    const s = document.getElementById('stage06');
+    if (s) initUniverse(s);
+  });
+</script>
+
+<style>
+  .uni { position: absolute; inset: 0; background: var(--white); cursor: grab; touch-action: none; outline: none; }
+  .uni.drag { cursor: grabbing; }
+  canvas { position: absolute; inset: 0; display: block; pointer-events: none; }
+  [data-back] { z-index: 1; }
+  .name-mid { z-index: 3 !important; }
+  .name-mid :global(h1.name) { font-size: clamp(2.6rem, 13vw, 13rem); }
+  [data-front] { z-index: 4; }
+  .caption { position: absolute; left: 0; top: 0; margin: 0; z-index: 6; background: var(--white); border: 1px solid var(--blue); color: var(--blue); padding: .2rem .55rem; pointer-events: none; white-space: nowrap; }
+</style>

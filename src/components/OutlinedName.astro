@@ -1,0 +1,14 @@
+---
+/* Outline = stroked glyph underneath + solid glyph on top, so overlapping contours inside letters never show. */
+---
+<h1 class="name" aria-label="Alice Giustivi">
+  <span class="line" aria-hidden="true">{[...'ALICE'].map((c) => <span class="ch" data-ch data-c={c}>{c}</span>)}</span>
+  <span class="line" aria-hidden="true">{[...'GIUSTIVI'].map((c) => <span class="ch" data-ch data-c={c}>{c}</span>)}</span>
+</h1>
+
+<style>
+  .name { font-family: var(--font-name); margin: 0; font-weight: 800; font-size: clamp(3.4rem, 21vw, 22rem); line-height: .86; letter-spacing: -0.035em; user-select: none; }
+  .line { display: block; white-space: nowrap; }
+  .ch { --p: 0; --ink: color-mix(in srgb, var(--blue) calc(var(--p) * 100%), var(--name-ink, var(--black))); position: relative; display: inline-block; color: var(--ink); -webkit-text-stroke: 3px var(--ink); transform: translateY(calc(var(--p) * -0.035em)); }
+  .ch::after { content: attr(data-c); position: absolute; inset: 0; color: color-mix(in srgb, var(--blue) calc(var(--p) * 100%), var(--white)); -webkit-text-stroke: 0; }
+</style>

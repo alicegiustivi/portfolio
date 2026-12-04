@@ -1,0 +1,160 @@
+---
+import Base from '../../layouts/Base.astro';
+import { exps, groups } from '../../data/experiences';
+
+/* Section 04, direction C (the running order): three ways to present the skills. Same six lines in each.
+   Skill ↔ experience links are a reading of the documents and need Alice's confirmation. */
+const pad = (n: number) => String(n).padStart(2, '0');
+const N = exps.length;
+const idx = groups.map((g) => ({ name: g.name, items: g.items.map(([k, lv]) => ({ k, note: lv ?? '' })) }));
+const rest = [
+  ['Product and digital work', 'product thinking, UX/UI design, digital project planning, AI-assisted development'],
+  ['Tools', 'Claude, ChatGPT, Claude Code, Claude Design, Notion, Canva, Figma'],
+  ['Languages', 'Italian (native), English (fluent), Spanish (basic), German and French (school level)'],
+];
+const rows = (mode: string) => exps.map((e, i) => (
+  { e, i, mode }
+));
+const variants = [
+  { key: 'c1', name: '1 — A book index', sees: 'Each open line cites its skills as footnote marks. After the last line the list steps aside and the skills appear as a back-of-the-book index, each followed by the lines it came from. Hover a skill: the lines it came from light up.' },
+  { key: 'c2', name: '2 — Inside each line', sees: 'No separate list. Each line carries only its own skills, written in the margin next to the facts. A seventh line, “Everything else”, closes with the rest as plain sentences.' },
+  { key: 'c3', name: '3 — One typographic paragraph', sees: 'After the last line, all the skills are set as one flowing paragraph that writes itself word by word. Skills that come from an experience are underlined; hover one and the lines it came from light up.' },
+];
+---
+<Base title="Lab — Skills in the running order" lang="en">
+  <div class="wrap">
+    <p class="mono kicker">Lab · Section 04 · Running order</p>
+    <h1>Three ways to show the skills</h1>
+    <p class="lead muted">Scroll each stage. Same six lines, same twenty skills, different way of showing them.</p>
+  </div>
+
+  {variants.map((v) => (
+    <section class="wrap sec">
+      <h2 class="ph">{v.name}</h2>
+      <p class="pd">{v.sees}</p>
+      <div class="trk" data-scene={v.key}>
+        <div class={`st s-${v.key}`}>
+          <p class="mono st-lab">Running order</p>
+          <ol class="c-list">
+            {exps.map((e, i) => (
+              <li class="cr" data-s={e.skills.join('|')}>
+                <div class="cr-h">{v.key !== 'c1' && <span class="mono cr-n">{pad(i + 1)}</span>}<h3 class="cr-t">{e.word}</h3><span class="mono cr-p">{e.period}</span></div>
+                <div class="cr-b"><div class="cr-bi">
+                  <div class="cr-m">
+                    <p class="mono cr-o">{e.org}</p>
+                    <p class="cr-r">{e.role}</p>
+                    <ul class="cr-f">{e.facts.map((f) => <li>{f}</li>)}</ul>
+                    {v.key === 'c1' && <p class="cr-fn">{e.skills.map((s) => <span>{s}</span>)}</p>}
+                  </div>
+                  {v.key === 'c2' && <p class="cr-sk">{e.skills.map((s, k) => <span class="script" style={`--k:${k}`}>{s}</span>)}</p>}
+                </div></div>
+              </li>
+            ))}
+            {v.key === 'c2' && (
+              <li class="cr">
+                <div class="cr-h"><span class="mono cr-n">{pad(N + 1)}</span><h3 class="cr-t">Everything else</h3><span class="mono cr-p">projects · studies</span></div>
+                <div class="cr-b"><div class="cr-bi"><div class="cr-m">
+                  <ul class="cr-f">{rest.map(([a, b]) => <li><b>{a}.</b> {b}.</li>)}</ul>
+                </div></div></div>
+              </li>
+            )}
+          </ol>
+
+          {v.key === 'c1' && (
+            <div class="ix">
+              <p class="mono ix-h">Index of skills <span>· point at one to see where it comes from</span></p>
+              <div class="ix-cols">
+                {[idx.slice(0, 2), idx.slice(2)].map((col) => (
+                  <div class="ix-col">
+                    {col.map((g) => (
+                      <div class="ix-grp">
+                        <p class="mono ix-n">{g.name}</p>
+                        <ul>{g.items.map((it) => (
+                          <li class="ix-r" data-k={it.k} tabindex="0">
+                            <span class="ix-k">{it.k}</span><i aria-hidden="true"></i>
+                            {it.note && <span class="mono ix-l">{it.note}</span>}
+                          </li>
+                        ))}</ul>
+                      </div>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {v.key === 'c3' && (
+            <p class="pg">
+              <span class="pw q">From the</span> <span class="pw s" data-k="Customer relations">customer relations</span> <span class="pw q">and the</span> <span class="pw s" data-k="Communication">communication</span> <span class="pw q">of</span> <span class="pw s" data-k="Content creation">content creation</span> <span class="pw q">and</span> <span class="pw s" data-k="Project coordination">project coordination</span> <span class="pw q">learned on the job, to</span> <span class="pw p">product thinking</span><span class="pw q pt">,</span> <span class="pw p">UX/UI design</span><span class="pw q pt">,</span> <span class="pw p">digital project planning</span> <span class="pw q">and</span> <span class="pw p">AI-assisted development</span> <span class="pw q">with</span> <span class="pw p">Claude</span><span class="pw q pt">,</span> <span class="pw p">ChatGPT</span><span class="pw q pt">,</span> <span class="pw p">Claude Code</span><span class="pw q pt">,</span> <span class="pw p">Claude Design</span><span class="pw q pt">,</span> <span class="pw p">Notion</span><span class="pw q pt">,</span> <span class="pw p">Canva</span> <span class="pw q">and</span> <span class="pw p">Figma</span><span class="pw q pt">.</span> <span class="pw q">In</span> <span class="pw s" data-k="Italian">Italian</span><span class="pw q pt">,</span> <span class="pw s" data-k="English">English</span><span class="pw q">, a little</span> <span class="pw p">Spanish</span> <span class="pw q">and school-level</span> <span class="pw p">German</span> <span class="pw q">and</span> <span class="pw p">French</span><span class="pw q pt">.</span>
+            </p>
+          )}
+        </div>
+      </div>
+    </section>
+  ))}
+</Base>
+
+<script>
+  import { initSkills } from '../../scripts/lab/beyond-skills';
+  document.addEventListener('astro:page-load', () => initSkills());
+</script>
+
+<style is:global>
+  :root { --nav: 3.4rem; }
+  .wrap { padding: clamp(2rem, 6vw, 4rem) var(--gutter) 1.2rem; max-width: 96rem; margin: 0 auto; }
+  .wrap .kicker { color: var(--blue); margin: 0 0 .6rem; }
+  .wrap h1 { font-size: var(--step-4); line-height: .9; letter-spacing: -.04em; margin: 0 0 1rem; font-weight: 800; }
+  .lead { max-width: 60ch; }
+  .sec { border-top: 1px solid var(--black); padding-top: 1rem; }
+  .ph { margin: 0 0 .4rem; font-size: var(--step-2); letter-spacing: -.03em; line-height: 1; }
+  .pd { margin: 0 0 1rem; max-width: 70ch; color: var(--muted); }
+  .trk { height: 380svh; position: relative; margin-bottom: 4rem; }
+  .st { position: sticky; top: var(--nav); height: calc(100svh - var(--nav) - 1rem); overflow: hidden; container-type: size; background: var(--white); border: 1px solid var(--black); isolation: isolate; --p: 0; --ix: 0; }
+  .st .mono { font-size: .72rem; letter-spacing: .02em; }
+  .st-lab { position: absolute; left: 1.2rem; top: 1rem; margin: 0; z-index: 5; color: var(--muted); }
+
+  /* the running order (shared) */
+  .c-list { position: absolute; left: 3cqw; top: 3.2rem; bottom: 1.2rem; width: calc(94cqw - var(--ix) * 64cqw); margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; }
+  .cr { flex: calc(.34 + var(--o, 0) * 3.4) 1 0; min-height: 0; overflow: hidden; border-top: 1px solid var(--black); display: flex; flex-direction: column; }
+  .cr-h { display: flex; align-items: baseline; gap: 1.2rem; padding-top: .35rem; flex: none; }
+  .cr-n { color: var(--blue); width: 1.6rem; } .cr-p { margin-left: auto; color: var(--muted); white-space: nowrap; }
+  .cr-t { margin: 0; font-family: var(--font-name); font-weight: 800; letter-spacing: -.05em; line-height: .95; font-size: calc(clamp(1.5rem, 3.6cqh, 2.6rem) + var(--o, 0) * min(7cqw, 12cqh) * (1 - var(--ix) * .6)); color: color-mix(in srgb, var(--blue) calc(max(var(--o, 0), var(--hit, 0)) * 100%), var(--black)); white-space: nowrap; }
+  .cr.hit { --hit: 1; }
+  .cr-b { min-height: 0; opacity: calc((var(--o, 0) - .35) * 1.8); } .cr-bi { padding: .5rem 0 0 2.8rem; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1rem 3rem; align-items: start; }
+  .cr-o { margin: 0 0 .4rem; color: var(--muted); } .cr-r { margin: 0 0 .5rem; font-size: clamp(1.1rem, 2cqw, 1.6rem); font-weight: 600; letter-spacing: -.02em; }
+  .cr-f { margin: 0; padding: 0; list-style: none; display: grid; gap: .45rem; font-size: clamp(.8rem, 1.25cqw, .95rem); line-height: 1.3; max-width: 56ch; }
+  .cr-f b { font-weight: 700; }
+
+  /* 1 — the book index: the line cites its skills, then an index sends each one back to where it came from */
+  .s-c1 .cr-bi { padding-left: 0; }
+  .cr-fn { margin: .7rem 0 0; font-size: clamp(.85rem, 1.3cqw, 1rem); font-weight: 600; display: flex; gap: .3rem 1.1rem; flex-wrap: wrap; color: var(--blue); }
+  .ix { position: absolute; right: 3cqw; top: 3.2rem; bottom: 1.2rem; width: 62cqw; opacity: calc((var(--ix) - .3) * 1.5); transform: translateX(calc((1 - var(--ix)) * 6cqw)); display: flex; flex-direction: column; min-height: 0; }
+  .ix-h { margin: 0 0 1rem; color: var(--blue); } .ix-h span { color: var(--muted); }
+  .ix-cols { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 3cqw; }
+  .ix-col { display: flex; flex-direction: column; gap: clamp(1rem, 4cqh, 2.2rem); min-height: 0; }
+  .ix-n { margin: 0 0 .25rem; color: var(--muted); } .ix-grp ul { margin: 0; padding: 0; list-style: none; }
+  .ix-r { display: flex; align-items: baseline; gap: .5rem; padding: .18rem 0; font-size: clamp(.82rem, min(1.9cqw, 3.1cqh), 1.45rem); font-weight: 600; letter-spacing: -.02em; line-height: 1.1; cursor: default; transition: color .2s; outline-offset: 2px; }
+  .ix-r i { flex: 1; border-bottom: 1px dotted color-mix(in srgb, var(--black) 45%, var(--white)); transform: translateY(-.25em); min-width: .8rem; }
+  .ix-l { color: var(--blue); text-align: right; font-size: .62rem !important; letter-spacing: .03em; white-space: nowrap; }
+  .ix-r:hover, .ix-r:focus-visible { color: var(--blue); }
+  /* narrow or portrait stages: the lines become a strip along the top, the index takes the rest */
+  @container (max-width: 760px) {
+    .s-c1 .c-list { width: 94cqw; bottom: calc(1.2rem + var(--ix) * 55cqh); }
+    .s-c1 .cr-t { font-size: calc(clamp(1.1rem, 2.6cqh, 2.2rem) + var(--o, 0) * min(10cqw, 9cqh) * (1 - var(--ix) * .7)); line-height: 1.05; }
+    .ix { left: 3cqw; right: 3cqw; width: auto; top: auto; height: 52cqh; transform: translateY(calc((1 - var(--ix)) * 6cqh)); }
+    .ix-cols { gap: 0 4cqw; } .ix-r { font-size: clamp(.74rem, 3.4cqw, 1rem); gap: .4rem; } .ix-l { font-size: .54rem !important; margin-left: auto; } .ix-r i { flex: 0 0 0; min-width: 0; border: 0; }
+  }
+
+  @media (hover: none) { .ix-h span { display: none; } }
+
+  /* 2 — skills in the margin of each line */
+  .cr-sk { margin: 0; display: grid; gap: .1rem; justify-items: end; padding-right: 1rem; } .cr-sk .script { color: var(--blue); font-size: clamp(1.7rem, 3.4cqw, 2.9rem); transform: rotate(calc(-4deg + var(--k) * 3deg)); display: block; }
+
+  /* 3 — the paragraph */
+  .pg { position: absolute; left: 4cqw; right: 4cqw; top: 3.4rem; bottom: 1.4rem; margin: 0; display: flex; flex-wrap: wrap; align-content: center; gap: 0 .28em; font-size: min(4.4cqw, 8.2cqh); font-weight: 800; letter-spacing: -.045em; line-height: 1.12; pointer-events: none; }
+  .pw { opacity: var(--wo, 0); transform: translateY(calc((1 - var(--wo, 0)) * .4em)); }
+  .pw.q { font-weight: 300; color: var(--muted); letter-spacing: -.03em; } .pw.pt { margin-left: -.3em; } .pw.p { color: var(--black); } .pw.s { color: var(--blue); border-bottom: 2px solid var(--blue); pointer-events: auto; cursor: default; }
+  .st.s-c3 .c-list { width: calc(94cqw - var(--ix) * 74cqw); } .st.s-c3 .cr-t { font-size: calc(clamp(1.5rem, 3.6cqh, 2.6rem) + var(--o, 0) * min(7cqw, 12cqh) * (1 - var(--ix))); }
+  .st.s-c3 .pg { left: calc(4cqw + 24cqw * var(--ix)); }
+  .st.s-c3 .pg { left: 26cqw; }
+</style>

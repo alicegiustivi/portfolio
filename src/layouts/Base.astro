@@ -1,0 +1,39 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import '@fontsource-variable/figtree';
+import '@fontsource/figtree/800.css';
+import '@fontsource/pinyon-script';
+import '@fontsource/dm-mono/400.css';
+import '@fontsource/dm-mono/500.css';
+import '../styles/global.css';
+import SiteHeader from '../components/SiteHeader.astro';
+import IndexOverlay from '../components/IndexOverlay.astro';
+import { ui, type Lang } from '../data/ui';
+
+interface Props { title: string; lang?: Lang }
+const { title, lang = 'en' } = Astro.props;
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <ClientRouter />
+  </head>
+  <body>
+    <a class="skip" href="#main">{ui[lang].skip}</a>
+    <SiteHeader lang={lang} />
+    <IndexOverlay lang={lang} />
+    <main id="main"><slot /></main>
+  </body>
+</html>
+
+<script>
+  import '../scripts/index-nav';
+</script>
+
+<style is:global>
+  .skip { position: absolute; left: var(--gutter); top: -4rem; z-index: 50; background: var(--blue); color: var(--white); padding: .5rem 1rem; transition: top .2s; }
+  .skip:focus { top: .5rem; }
+</style>

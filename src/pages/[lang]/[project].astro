@@ -1,0 +1,52 @@
+---
+import Base from '../../layouts/Base.astro';
+import { projects } from '../../data/projects';
+import { nodes, edges } from '../../data/graph';
+import { ui, langs, type Lang } from '../../data/ui';
+
+export function getStaticPaths() {
+  return langs.flatMap((lang) => projects.map((p) => ({ params: { lang, project: p.slug }, props: { slug: p.slug } })));
+}
+const lang = Astro.params.lang as Lang;
+const t = ui[lang];
+const p = projects.find((x) => x.slug === Astro.props.slug)!;
+const id = p.slug;
+const linked = edges.filter(([a, b]) => a === id || b === id).map(([a, b]) => (a === id ? b : a)).map((x) => nodes.find((n) => n.id === x)!);
+---
+<Base title={`${p.title} — Alice Giustivi`} lang={lang}>
+  <article class="project">
+    <p class="mono num">N° {p.num} — {t.kind1.project}</p>
+    <h1>{p.title}</h1>
+    <p class="idea">{p.idea[lang]}</p>
+
+    <dl class="facts">
+      <div><dt class="mono small">{t.field}</dt><dd>{p.field[lang]}</dd></div>
+      {p.period && <div><dt class="mono small">{t.period}</dt><dd>{p.period[lang]}</dd></div>}
+      <div><dt class="mono small">{t.status}</dt><dd>{p.status[lang]}</dd></div>
+      <div><dt class="mono small">{t.connected}</dt><dd class="links">{linked.map((n) => <span class:list={[n.kind === 'interest' && 'script']}>{n.label[lang]}</span>)}</dd></div>
+    </dl>
+
+    <aside class="wip">
+      <span class="mono small">{t.wip}</span>
+      <p>{t.wipText}</p>
+      <button class="back" type="button" data-index-toggle aria-controls="index">{t.backToIndex} ↗</button>
+    </aside>
+  </article>
+</Base>
+
+<style>
+  .project { padding: clamp(2rem, 6vw, 5rem) var(--gutter) 6rem; max-width: 80rem; }
+  .num { color: var(--blue); }
+  h1 { font-size: clamp(3rem, 2rem + 8vw, 9rem); line-height: .92; letter-spacing: -0.04em; font-weight: 800; margin: .4rem 0 1.5rem; }
+  .idea { font-size: var(--step-2); line-height: 1.12; letter-spacing: -0.02em; max-width: 24ch; margin: 0 0 3rem; }
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0; margin: 0 0 3rem; border-top: 1px solid var(--line); }
+  .facts > div { padding: 1rem 1.2rem 1.2rem 0; border-bottom: 1px solid var(--line); }
+  dt { color: var(--muted); margin-bottom: .4rem; }
+  dd { margin: 0; }
+  .links { display: flex; flex-wrap: wrap; gap: .3rem .9rem; }
+  .links .script { font-size: 1.8rem; color: var(--blue); }
+  .wip { border: 1px solid var(--black); padding: 1.2rem; max-width: 34rem; display: grid; gap: .6rem; }
+  .wip .small { color: var(--blue); }
+  .wip p { margin: 0; color: var(--muted); }
+  .back { justify-self: start; background: none; border: 0; border-bottom: 1px solid var(--blue); color: var(--blue); padding: 0 0 .1rem; cursor: pointer; }
+</style>

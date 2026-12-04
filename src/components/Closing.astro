@@ -1,0 +1,72 @@
+---
+import { closing } from '../data/closing';
+import { ui, type Lang } from '../data/ui';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = ui[lang].closing;
+const slots = closing[lang];
+---
+<section class="closing" id="closing" aria-labelledby="closing-h">
+  <h2 id="closing-h" class="mono cl-kicker">{t.kicker}</h2>
+
+  <div class="cl-body">
+    <div class="cl-thread" aria-hidden="true"><i></i><b></b></div>
+
+    <div class="cl-slots">
+      {slots.map((text, i) => (
+        <div class={`cl-slot s${i + 1}`} style={`--i:${i}`}>
+          {text
+            ? <p class="cl-text">{text}</p>
+            : <div class="cl-ph"><p class="mono cl-tag">{t.draft}</p><p class="cl-for">{t.slots[i]}</p></div>}
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  /* A spacious moment after the dense sticky stages: lots of white, three lines, and a thread that stops without arriving. */
+  /* the section fills the screen: the thread runs the full height and the three lines are spread down it */
+  .closing { position: relative; border-top: 1px solid var(--line); background: var(--white); padding: 1.4rem var(--gutter) clamp(2.5rem, 7vh, 5rem); min-height: calc(100svh - 3.4rem); display: flex; flex-direction: column; }
+  .closing .cl-kicker { margin: 0; font-weight: 400; color: var(--blue); }
+
+  .closing .cl-body { flex: 1; display: grid; grid-template-columns: 1px minmax(0, 1fr); column-gap: clamp(1.4rem, 4vw, 3.5rem); margin: clamp(2.5rem, 8vh, 5rem) 0 11px clamp(.4rem, 1.5vw, 1.5rem); }
+  .closing .cl-thread { position: relative; }
+  .closing .cl-thread i { position: absolute; inset: 0; background: var(--blue); transform-origin: top; will-change: transform; }
+  /* the open ending: the line stops at a hollow mark, not a full stop */
+  .closing .cl-thread b { position: absolute; left: -5px; bottom: -11px; width: 11px; height: 11px; border: 1px solid var(--blue); border-radius: 50%; background: var(--white); }
+
+  .closing .cl-slots { display: flex; flex-direction: column; justify-content: space-between; gap: clamp(2.5rem, 7vh, 5rem); }
+  .closing .cl-text, .closing .cl-for { margin: 0; }
+
+  /* the lines use the full width of the stage; balanced wrapping keeps the rag even */
+  .closing .s1 .cl-text { font-size: clamp(1.9rem, 1rem + 3.2vw, 4.4rem); font-weight: 600; letter-spacing: -.035em; line-height: 1.06; text-wrap: pretty; }
+  /* left, right, left: the three lines cross the stage instead of stacking on one edge */
+  .closing .s2 .cl-text { font-size: clamp(1.25rem, .95rem + 1.4vw, 2.3rem); line-height: 1.25; letter-spacing: -.015em; text-align: right; text-wrap: balance; margin-left: auto; max-width: 34ch; color: color-mix(in srgb, var(--black) 82%, var(--white)); }
+  .closing .s3 .cl-text { font-family: var(--font-script); font-size: clamp(2.4rem, 1.6rem + 3.6vw, 4.8rem); line-height: .9; color: var(--blue); }
+
+  /* marked placeholders, sized like the real thing so the hierarchy can be judged before the words exist */
+  .closing .cl-ph { border: 1px dashed color-mix(in srgb, var(--black) 35%, transparent); padding: 1rem 1.2rem 1.2rem; display: grid; gap: .5rem; align-content: start; max-width: 40rem; }
+  .closing .s1 .cl-ph { min-height: clamp(8rem, 22vw, 13rem); }
+  .closing .s2 .cl-ph { min-height: clamp(5.5rem, 12vw, 8rem); max-width: 30rem; }
+  .closing .s3 .cl-ph { min-height: clamp(5rem, 10vw, 7rem); max-width: 22rem; }
+  .closing .cl-tag { color: var(--blue); font-size: .72rem; }
+  .closing .cl-for { color: var(--muted); font-size: var(--step-0); line-height: 1.3; }
+
+  /* Scroll-drawn: the script sets --p (0 → 1) on the section; armed only by script, so without JS everything is visible. */
+  .closing.armed .cl-thread i { transform: scaleY(var(--p, 0)); }
+  .closing.armed .cl-thread b { opacity: 0; transition: opacity .6s ease; }
+  .closing.armed.end .cl-thread b { opacity: 1; }
+  .closing.armed .cl-slot { opacity: 0; transform: translateY(18px); transition: opacity .8s ease, transform .8s var(--ease); }
+  .closing.armed .cl-slot.on { opacity: 1; transform: none; }
+
+  @media (max-width: 640px) {
+    .closing .cl-body { margin-left: .2rem; column-gap: 1.1rem; }
+    .closing .s1 .cl-text { font-size: clamp(1.7rem, 7.6vw, 2.2rem); }
+    .closing .s2 .cl-text { text-align: left; margin-left: 0; max-width: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .closing .cl-thread i { transform: none !important; }
+    .closing .cl-thread b, .closing .cl-slot { transition: none !important; transform: none !important; opacity: 1 !important; }
+  }
+</style>

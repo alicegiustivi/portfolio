@@ -1,0 +1,353 @@
+---
+import Base from '../../layouts/Base.astro';
+
+/* Specimen: three alternative artworks per project, each drawn from what the real product screenshots show.
+   Nothing here is a screenshot. Structure and vocabulary come from the products; figures are obvious demo values. */
+const services = [['01', 'Mani'], ['02', 'Piedi'], ['03', 'Laminazione'], ['04', 'Epilazione Donna']];
+// procedural plates for the catalogue (stand-ins until real photography exists)
+const contours = Array.from({ length: 15 }, (_, i) => ({ rx: 170 - i * 10.5, ry: 235 - i * 14.5, blue: i % 7 === 0 }));
+const lashes = Array.from({ length: 41 }, (_, i) => { const a = (-62 + (i / 40) * 124) * Math.PI / 180, L = 250 + Math.cos(a * 2.2) * 70 + (i % 3) * 14; return { d: `M 200 470 Q ${200 + Math.sin(a) * L * 0.35} ${470 - Math.cos(a) * L * 0.72}, ${200 + Math.sin(a) * L * 0.95 + Math.sin(a) * 40} ${470 - Math.cos(a) * L}`, blue: i % 10 === 0 }; });
+const hairlines = Array.from({ length: 44 }, (_, i) => { const y = 40 + i * 10.4; let d = `M 20 ${y}`; for (let x = 20; x <= 380; x += 10) { const bump = Math.exp(-Math.pow((x - 230) / 55, 2)) * Math.sin(i * 0.55) * 22; d += ` L ${x} ${y + bump}`; } return { d, blue: i % 11 === 0 }; });
+const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+const sections = [
+  { id: 'glow', wide: true, num: '01', title: 'Glow Beauty Studio', saw: 'Black-and-white editorial photography, a high-contrast serif wordmark with a script “beauty”, warm taupe, a numbered services list with arrow circles, one rounded “Prenota ora” button. Before the site: Instagram and direct messages. Only two photographs exist in the screenshots, so they are cropped here (low resolution) and the rest is procedural: please send the originals.',
+    alts: [
+      { key: 'glow-editorial', name: 'A — The Beauty Editorial', how: 'A page from an independent beauty publication. Move to let blue light through the grey; click a frame to change its crop. The crops also drift on their own.', from: 'Real photography (cropped), a light-on-skin study, outlined wordmark with script. Electric blue appears only as light.' },
+      { key: 'glow-transform', name: 'B — The Transformation', how: 'Drag across the stage (or use ← →): scattered fragments of one photograph find their places, and a single line runs to the booking button.', from: 'The real project arc: Instagram and direct messages become a website with booking. No screenshots, no chat bubbles, no metrics.' },
+      { key: 'glow-catalogue', name: 'C — The Service Catalogue', how: 'Hover, focus or tap a service: the list shifts, the plate beside it is wiped to a new detail, and the plate tilts under your hand.', from: 'The four numbered services (Mani, Piedi, Laminazione, Epilazione Donna). Plate 01 is a real photo; 02–04 are line studies standing in for photography.' },
+    ] },
+  { id: 'vault', num: '02', title: 'The Vault', saw: 'A huge net-worth figure with the decimals in grey, thin progress bars, a ring gauge with a knob and a warning tick at 80%, a month calendar of rounded cells, and a rule that nothing is ever estimated: only what you record.',
+    alts: [
+      { key: 'vault-number', name: 'A. The number', how: 'Record income or spending and the figure rolls. Decimals stay grey, as in the product.', from: 'The overview’s oversized net worth with grey decimals and the “kept” chip. Demo values.' },
+      { key: 'vault-ring', name: 'B. The budget ring', how: 'Drag the knob round the ring. At 80% the warning tick fires; at 100% it stops.', from: 'The budget gauge, its knob and the 80% / 100% warning thresholds.' },
+      { key: 'vault-cal', name: 'C. Expected, then recorded', how: 'Click a day once: expected (hollow). Again: recorded (filled). Again: cleared.', from: 'The calendar: everything is expected until you record it as a real transaction.' },
+    ] },
+  { id: 'garden', num: '03', title: 'The Garden', saw: 'Object types (Sources, Concepts, Thoughts, People, Quotes, Definitions) each with a colour; concepts as soft organic blobs with a count and a stacked bar of what they contain; sixty tags as pills with counts; the Archivist proposing tags and connections for you to approve or reject, with Undo; an “Ask the Garden” box that reads only what isn’t Private.',
+    alts: [
+      { key: 'garden-blobs', name: 'A. Concepts as blobs', how: 'Soft blobs breathe and lean away from the pointer. Click one to add to it and grow its bar.', from: 'The Overview: concepts drawn as organic blobs with a number and a bar of mixed content.' },
+      { key: 'garden-capture', name: 'B. Capture and the Archivist', how: 'Capture a note. The Archivist proposes three tags; you approve (✓) or reject (✕) each.', from: 'Capture, tags with counts, and the Archivist’s approve / reject loop.' },
+      { key: 'garden-ask', name: 'C. Ask the Garden', how: 'Pick a question. Only the sources it can read light up; private ones stay hollow.', from: 'The three suggested questions and the promise to read only what isn’t Private. Demo data.' },
+    ] },
+  { id: 'loom', num: '04', title: 'Loom', saw: 'A Binder tree (Manuscript, Characters, Places, Research, Notes, Maps, Timeline) with coloured dots; a corkboard of pinned index cards, slightly tilted, with word counts; a serif editor; a mono word counter against a goal (251 / 80.000); a map board of linked cards. Everything saved to a folder on your computer.',
+    alts: [
+      { key: 'loom-cork', name: 'A. The corkboard', how: 'Pinned cards: drag them, they tilt with your hand. Click one to mark it drafted and watch the count.', from: 'The corkboard of pinned cards and the word counter against a goal.' },
+      { key: 'loom-binder', name: 'B. The binder', how: 'A working tree: open and close sections, select an item and its type shows beside it.', from: 'The Binder and the Inspector’s type labels (Character, Place, Research…).' },
+      { key: 'loom-page', name: 'C. The page', how: 'Type on a serif page. The counter climbs towards the goal; a quiet note says it is saved locally.', from: 'The editor’s serif typography, the mono counter and the local-first promise.' },
+    ] },
+];
+---
+<Base title="Lab — Artwork for the four projects" lang="en">
+  <div class="wrap">
+    <p class="mono kicker">Lab · Selected work artwork</p>
+    <h1>Three ways in, per project</h1>
+    <p class="lead muted">Taken from the real screenshots, but never reproducing an interface: structure, vocabulary and behaviour become art. All twelve are live. Figures are demo values, not facts.</p>
+
+    {sections.map((s) => (
+      <section class="sec" id={s.id}>
+        <header class="sh">
+          <p class="mono n">{s.num} / 04</p>
+          <h2>{s.title}</h2>
+          <p class="saw"><span class="mono">What the screenshots show</span>{s.saw}</p>
+        </header>
+        <div class={`alts${s.wide ? ' wide' : ''}`}>
+          {s.alts.map((a) => (
+            <article class="alt">
+              <div class="t" data-toy={a.key}>
+                {a.key === 'glow-editorial' && (
+                  <div class="ga">
+                    <figure class="fr fA" data-crops="[[1,50,50],[2.3,32,16],[2.7,52,52],[3.2,92,72]]"><img src="/lab/glow/glass.png" alt="" /><i class="tint"></i><figcaption class="mono">Fig. <b>1</b> / 4</figcaption></figure>
+                    <figure class="fr fB" data-crops="[[1,50,50],[2.6,72,12],[2.3,30,78]]"><img src="/lab/glow/nails.png" alt="" /><i class="tint"></i><figcaption class="mono">Fig. <b>1</b> / 3</figcaption></figure>
+                    <div class="fC" aria-hidden="true"><i class="grain"></i><i class="sun"></i></div>
+                    <p class="ttl" aria-hidden="true"><span class="g">Glow</span><span class="b script">beauty</span></p>
+                    <p class="mono meta tl">N° 01</p>
+                    <p class="mono meta bl">Glow Beauty Studio · San Martino in Strada</p>
+                    <p class="mono meta br">Mani · Piedi · Laminazione · Epilazione</p>
+                  </div>
+                )}
+                {a.key === 'glow-transform' && (
+                  <div class="gb" tabindex="0" role="slider" aria-label="From fragments to a whole" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                    <div class="tiles"></div>
+                    <div class="fm"></div>
+                    <svg class="pth" aria-hidden="true"><path /></svg>
+                    <ol class="steps mono" aria-hidden="true"><li>Discover</li><li>Choose</li><li>Book</li></ol>
+                    <div class="pill" aria-hidden="true"><span>PRENOTA ORA</span><i>→</i></div>
+                    <p class="mono l1" aria-hidden="true">Instagram · direct messages</p>
+                    <p class="mono l2" aria-hidden="true">Website · booking</p>
+                    <p class="mono hint" aria-hidden="true">Drag →</p>
+                    <div class="rail" aria-hidden="true"><i></i></div>
+                  </div>
+                )}
+                {a.key === 'glow-catalogue' && (
+                  <div class="gc">
+                    <ol class="menu">
+                      {services.map(([n, nm], i) => <li><button type="button" class="row" data-i={i} aria-pressed={i === 0 ? 'true' : 'false'}><span class="n mono">{n}</span><span class="nm">{nm}</span></button></li>)}
+                    </ol>
+                    <div class="stage" aria-hidden="true">
+                      <div class="plates">
+                        <div class="plate p0"><img src="/lab/glow/nails.png" alt="" /></div>
+                        <div class="plate p1"><svg viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice">{contours.map((c) => <ellipse cx="205" cy="270" rx={c.rx} ry={c.ry} transform="rotate(-16 205 270)" class={c.blue ? 'b' : ''} />)}</svg></div>
+                        <div class="plate p2"><svg viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice">{lashes.map((l) => <path d={l.d} class={l.blue ? 'b' : ''} />)}</svg></div>
+                        <div class="plate p3"><svg viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice">{hairlines.map((l) => <path d={l.d} class={l.blue ? 'b' : ''} />)}</svg></div>
+                      </div>
+                      <span class="big">01</span>
+                      <p class="mono cap">Fig. 01 — Mani</p>
+                    </div>
+                  </div>
+                )}
+
+                {a.key === 'vault-number' && (
+                  <div class="wa-vnum">
+                    <p class="mono lab">Net worth</p>
+                    <p class="big" data-big><span class="eur">€</span><span class="i">0</span><span class="d">,00</span></p>
+                    <div class="bar"><i data-bar></i></div>
+                    <p class="mono chip" data-chip>nothing recorded</p>
+                    <div class="btns"><button type="button" data-act="in">+ Income</button><button type="button" data-act="out">− Spend</button></div>
+                  </div>
+                )}
+                {a.key === 'vault-ring' && (
+                  <div class="wa-ring">
+                    <svg viewBox="0 0 240 240"><circle class="track" cx="120" cy="120" r="88" /><circle class="arc" cx="120" cy="120" r="88" /><line class="warn" /><circle class="knob" r="11" /><text class="c1" x="120" y="124" text-anchor="middle">100%</text><text class="c2 mono" x="120" y="146" text-anchor="middle">left</text></svg>
+                    <p class="mono st" data-st>on track</p>
+                  </div>
+                )}
+                {a.key === 'vault-cal' && (
+                  <div class="wa-cal">
+                    <div class="head mono">{days.map((d) => <span>{d}</span>)}</div>
+                    <div class="grid"></div>
+                    <p class="mono foot" data-foot></p>
+                  </div>
+                )}
+
+                {a.key === 'garden-blobs' && (
+                  <div class="wa-blobs"><svg viewBox="0 0 420 330" aria-hidden="true"></svg></div>
+                )}
+                {a.key === 'garden-capture' && (
+                  <div class="wa-cap"><svg viewBox="0 0 420 290" aria-hidden="true"></svg><button type="button" data-capture>＋ Capture</button></div>
+                )}
+                {a.key === 'garden-ask' && (
+                  <div class="wa-ask">
+                    <div class="qs"><button type="button" data-q="0">What have I been reading about lately?</button><button type="button" data-q="1">Where do my Sources disagree?</button><button type="button" data-q="2">What questions am I circling?</button></div>
+                    <svg viewBox="0 0 420 210" aria-hidden="true"></svg>
+                    <p class="mono st" data-st>Ask something.</p>
+                  </div>
+                )}
+
+                {a.key === 'loom-cork' && (
+                  <div class="wa-cork">
+                    <div class="board" data-board></div>
+                    <div class="count mono"><span data-words>0</span><span>/ 80.000</span><i><b data-cbar></b></i></div>
+                  </div>
+                )}
+                {a.key === 'loom-binder' && (
+                  <div class="wa-binder"><ul class="tree" data-tree></ul><div class="insp"><p class="mono ty" data-ty>MANUSCRIPT</p><p class="ti" data-ti>Manuscript</p></div></div>
+                )}
+                {a.key === 'loom-page' && (
+                  <div class="wa-page">
+                    <div class="paper" contenteditable="true" spellcheck="false" role="textbox" aria-label="Sample page, type here" data-ph="Start writing…"></div>
+                    <div class="count mono"><span data-words>0</span><span>/ 80.000</span><i><b data-cbar></b></i></div>
+                    <p class="mono saved" data-saved>saved · on this computer</p>
+                  </div>
+                )}
+              </div>
+              <h3>{a.name}</h3>
+              <p class="how">{a.how}</p>
+              <p class="from mono">{a.from}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+    ))}
+  </div>
+</Base>
+
+<script>
+  import { initWorkArt } from '../../scripts/lab/work-art-v1';
+  document.addEventListener('astro:page-load', () => initWorkArt());
+</script>
+
+<style is:global>
+  .wrap { padding: clamp(2rem, 6vw, 5rem) var(--gutter) 6rem; max-width: 84rem; }
+  .wrap .kicker { color: var(--blue); margin: 0 0 .6rem; }
+  .wrap h1 { font-size: var(--step-4); line-height: .9; letter-spacing: -0.04em; margin: 0 0 1rem; font-weight: 800; }
+  .wrap .lead { max-width: 52ch; font-size: var(--step-1); line-height: 1.2; margin: 0 0 3rem; }
+  .muted { color: var(--muted); }
+  .sec { border-top: 1px solid var(--line); padding: 2.2rem 0 3rem; }
+  .sh { display: grid; gap: .5rem; margin-bottom: 1.6rem; max-width: 60rem; }
+  .sh .n { margin: 0; color: var(--blue); }
+  .sh h2 { margin: 0; font-size: var(--step-3); line-height: .95; letter-spacing: -0.04em; font-weight: 800; }
+  .sh .saw { margin: .4rem 0 0; color: var(--muted); font-size: var(--step-0); line-height: 1.4; }
+  .sh .saw .mono { display: block; color: var(--blue); margin-bottom: .2rem; }
+  .alts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.4rem; }
+  @media (max-width: 1000px) { .alts { grid-template-columns: 1fr; } }
+  .alt .t { position: relative; height: 24rem; border: 1px solid var(--line); background: var(--white); overflow: hidden; user-select: none; }
+  .alt h3 { margin: .8rem 0 .2rem; font-size: var(--step-1); letter-spacing: -0.02em; font-weight: 700; }
+  .alt .how { margin: 0 0 .5rem; font-size: var(--step-0); line-height: 1.3; }
+  .alt .from { margin: 0; color: var(--muted); line-height: 1.45; }
+  .alt button { font: inherit; cursor: pointer; }
+
+  .alts.wide { grid-template-columns: 1fr; gap: 3.2rem; }
+  .alts.wide .alt .t { height: min(82vh, 42rem); }
+
+  /* ───── GLOW A · the beauty editorial ───── */
+  .ga { position: absolute; inset: 0; container-type: size; --mx: 0; }
+  .ga .fr { position: absolute; margin: 0; overflow: hidden; isolation: isolate; background: #cfcfca; cursor: pointer; transform: translate(calc(var(--pxx, 0) * 1px), calc(var(--pxy, 0) * 1px)); transition: transform .5s var(--ease); }
+  .ga .fr img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.08); transform: scale(var(--s, 1)); transform-origin: var(--ox, 50%) var(--oy, 50%); transition: transform 1.3s cubic-bezier(.65, 0, .15, 1), transform-origin 1.3s cubic-bezier(.65, 0, .15, 1); }
+  .ga .fr .tint { position: absolute; inset: 0; background: var(--blue); mix-blend-mode: multiply; pointer-events: none; -webkit-mask-image: radial-gradient(circle 120px at var(--sx, -999px) var(--sy, -999px), #000 30%, transparent 100%); mask-image: radial-gradient(circle 120px at var(--sx, -999px) var(--sy, -999px), #000 30%, transparent 100%); }
+  .ga .fr figcaption { position: absolute; left: .7rem; bottom: .55rem; color: var(--white); mix-blend-mode: difference; }
+  .ga .fA { left: 4%; top: 6%; width: 34%; height: 88%; }
+  .ga .fB { left: 42%; top: 6%; width: 54%; height: 42%; }
+  .ga .fC { position: absolute; left: 80%; top: 56%; width: 16%; height: 38%; overflow: hidden; background: radial-gradient(circle at var(--lx, 30%) var(--ly, 22%), #fff 0, rgba(255,255,255,0) 58%), linear-gradient(165deg, #d2d2cc, #86867f); transform: translate(calc(var(--pxx, 0) * 1px), calc(var(--pxy, 0) * 1px)); transition: transform .5s var(--ease); }
+  .ga .fC .grain { position: absolute; inset: 0; opacity: .5; mix-blend-mode: multiply; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 1.2 -.1'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+  .ga .fC .sun { position: absolute; left: 12%; bottom: 10%; width: 1.1rem; height: 1.1rem; border-radius: 50%; background: var(--blue); box-shadow: 0 0 36px 14px color-mix(in srgb, var(--blue) 45%, transparent); }
+  .ga .ttl { position: absolute; left: 41%; top: 53%; margin: 0; line-height: 1; transform: translate(calc(var(--pxx, 0) * 1px), calc(var(--pxy, 0) * 1px)); transition: transform .5s var(--ease); pointer-events: none; }
+  .ga .ttl .g { font-family: var(--font-name); font-weight: 800; font-size: 15.5cqw; letter-spacing: -0.05em; color: var(--white); -webkit-text-stroke: 2px var(--black); }
+  .ga .ttl .b { position: absolute; left: 29%; top: 46%; font-size: 12cqw; color: var(--blue); transform: rotate(-6deg); white-space: nowrap; }
+  .ga .meta { position: absolute; margin: 0; color: var(--black); }
+  .ga .tl { left: 4%; top: 2.2%; } .ga .bl { left: 42%; top: 49.8%; color: var(--muted); } .ga .br { right: 4%; bottom: 2.2%; color: var(--muted); }
+
+  /* ───── GLOW B · the transformation ───── */
+  .gb { position: absolute; inset: 0; cursor: ew-resize; touch-action: pan-y; outline-offset: -3px; }
+  .gb:focus-visible { outline: 2px solid var(--blue); }
+  .gb .tile { position: absolute; left: 0; top: 0; background-repeat: no-repeat; filter: grayscale(1) contrast(1.06); will-change: transform; }
+  .gb .fm { position: absolute; border: 1px solid var(--blue); opacity: 0; transition: opacity .5s; pointer-events: none; }
+  .gb.whole .fm { opacity: 1; }
+  .gb .pth { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+  .gb .pth path { fill: none; stroke: var(--blue); stroke-width: 1.5; }
+  .gb .steps { position: absolute; list-style: none; margin: 0; padding: 0; inset: 0; pointer-events: none; }
+  .gb .steps li { position: absolute; transform: translate(-50%, -1.6rem); color: var(--blue); white-space: nowrap; }
+  .gb .steps li::after { content: ''; position: absolute; left: 50%; top: 1.45rem; width: 7px; height: 7px; margin-left: -3.5px; border-radius: 50%; background: var(--blue); }
+  .gb .pill { position: absolute; display: inline-flex; align-items: center; gap: .9rem; padding: .85rem 1.1rem .85rem 1.5rem; border-radius: 999px; background: var(--black); color: var(--white); letter-spacing: .2em; font-size: .78rem; transform: translate(-50%, -50%); pointer-events: none; transition: background .4s; }
+  .gb .pill i { font-style: normal; width: 1.7rem; height: 1.7rem; border-radius: 50%; border: 1px solid currentColor; display: grid; place-items: center; }
+  .gb.whole .pill { background: var(--blue); }
+  .gb .l1, .gb .l2, .gb .hint { position: absolute; margin: 0; color: var(--muted); pointer-events: none; }
+  .gb .l1 { left: 4%; top: 1.1rem; } .gb .l2 { right: 4%; top: 1.1rem; text-align: right; }
+  .gb .hint { right: 4%; bottom: 2.4rem; color: var(--blue); animation: nudge 1.8s var(--ease) infinite; }
+  @keyframes nudge { 50% { transform: translateX(8px); } }
+  .gb .rail { position: absolute; left: 4%; right: 4%; bottom: 1.1rem; height: 1px; background: var(--line); pointer-events: none; }
+  .gb .rail i { position: absolute; top: -3px; left: 0; width: 7px; height: 7px; border-radius: 50%; background: var(--black); }
+
+  /* ───── GLOW C · the service catalogue ───── */
+  .gc { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1fr; container-type: size; }
+  .gc .menu { list-style: none; margin: 0; padding: 0 0 0 clamp(1rem, 4cqw, 3rem); display: grid; align-content: center; }
+  .gc .menu li { border-top: 1px solid var(--line); }
+  .gc .menu li:last-child { border-bottom: 1px solid var(--line); }
+  .gc .row { all: unset; box-sizing: border-box; display: grid; grid-template-columns: 3rem 1fr; align-items: baseline; width: 100%; padding: clamp(1rem, 4cqh, 2rem) 0; cursor: pointer; opacity: .32; transition: opacity .4s var(--ease); }
+  .gc .row .nm { font-weight: 500; font-size: clamp(1.9rem, 5.6cqw, 4.2rem); letter-spacing: -0.04em; line-height: 1; transition: transform .6s var(--ease), color .3s; }
+  .gc .row .n { color: var(--muted); transition: color .3s; }
+  .gc .row[aria-pressed='true'] { opacity: 1; }
+  .gc .row[aria-pressed='true'] .nm { transform: translateX(1.4rem); color: var(--blue); }
+  .gc .row[aria-pressed='true'] .n { color: var(--blue); }
+  .gc .row:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .gc .stage { position: relative; display: grid; place-items: center; perspective: 1100px; padding: 1.6rem; }
+  .gc .plates { position: relative; height: 100%; max-height: 100%; aspect-ratio: 4 / 5; max-width: 100%; transform-style: preserve-3d; transform: rotateX(calc(var(--ry, 0) * 1deg)) rotateY(calc(var(--rx, 0) * 1deg)); transition: transform .4s var(--ease); box-shadow: 0 30px 50px -28px rgba(11, 11, 14, .5); }
+  .gc .plate { position: absolute; inset: 0; background: #e6e6e1; overflow: hidden; clip-path: inset(0); }
+  .gc .plate img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.05) brightness(1.05); transform: scale(1.25); transform-origin: 70% 20%; }
+  .gc .plate svg { width: 100%; height: 100%; fill: none; stroke: var(--black); stroke-width: 1; }
+  .gc .plate svg .b { stroke: var(--blue); stroke-width: 2.2; }
+  .gc .big { position: absolute; right: .6rem; bottom: -1rem; font-family: var(--font-name); font-weight: 800; font-size: clamp(6rem, 22cqw, 15rem); line-height: 1; letter-spacing: -0.06em; color: transparent; -webkit-text-stroke: 2px var(--blue); pointer-events: none; mix-blend-mode: normal; transition: opacity .3s; }
+  .gc .big.swap { opacity: 0; }
+  .gc .cap { position: absolute; left: 1.6rem; bottom: .6rem; margin: 0; color: var(--muted); }
+  @media (max-width: 720px) { .gc { grid-template-columns: 1fr; grid-template-rows: auto 1fr; } .gc .menu { padding: 1rem; } .gc .row .nm { font-size: 1.7rem; } .gc .row { padding: .6rem 0; } }
+
+  /* vault A */
+  .wa-vnum { position: absolute; inset: 0; padding: 1.4rem; display: grid; align-content: center; gap: .7rem; }
+  .wa-vnum .lab { margin: 0; color: var(--muted); }
+  .wa-vnum .big { margin: 0; font-size: clamp(3.6rem, 5vw, 5.4rem); font-weight: 500; letter-spacing: -0.05em; line-height: 1; font-variant-numeric: tabular-nums; }
+  .wa-vnum .eur { font-size: .45em; color: var(--muted); vertical-align: top; margin-right: .1em; }
+  .wa-vnum .d { color: color-mix(in srgb, var(--black) 35%, var(--white)); }
+  .wa-vnum .bar { height: .5rem; border-radius: 9px; background: color-mix(in srgb, var(--black) 8%, var(--white)); overflow: hidden; }
+  .wa-vnum .bar i { display: block; height: 100%; width: 0; background: var(--blue); border-radius: 9px; transition: width .5s var(--ease); }
+  .wa-vnum .chip { margin: 0; color: var(--blue); }
+  .wa-vnum .btns { display: flex; gap: .6rem; }
+  .wa-vnum .btns button { padding: .6rem 1rem; border-radius: 999px; border: 1px solid var(--black); background: var(--white); }
+  .wa-vnum .btns button[data-act='in'] { background: var(--black); color: var(--white); }
+  .wa-vnum .btns button:hover { border-color: var(--blue); background: var(--blue); color: var(--white); }
+  /* vault B */
+  .wa-ring { position: absolute; inset: 0; display: grid; place-items: center; align-content: center; gap: .6rem; }
+  .wa-ring svg { width: min(78%, 17rem); touch-action: none; cursor: grab; }
+  .wa-ring .track { fill: none; stroke: color-mix(in srgb, var(--black) 8%, var(--white)); stroke-width: 22; }
+  .wa-ring .arc { fill: none; stroke: var(--blue); stroke-width: 22; stroke-linecap: round; transform: rotate(-90deg); transform-origin: 120px 120px; }
+  .wa-ring .warn { stroke: var(--black); stroke-width: 2; }
+  .wa-ring .knob { fill: var(--white); stroke: var(--black); stroke-width: 3; }
+  .wa-ring .c1 { font-size: 40px; font-weight: 500; fill: var(--black); font-family: var(--font-sans); }
+  .wa-ring .c2 { font-size: 10px; fill: var(--muted); letter-spacing: .1em; }
+  .wa-ring .st { margin: 0; color: var(--muted); }
+  .wa-ring .st.hot { color: var(--blue); }
+  /* vault C */
+  .wa-cal { position: absolute; inset: 0; padding: 1rem; display: grid; grid-template-rows: auto 1fr auto; gap: .5rem; }
+  .wa-cal .head, .wa-cal .grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: .3rem; }
+  .wa-cal .head span { text-align: center; color: var(--muted); }
+  .wa-cal .grid { grid-auto-rows: 1fr; }
+  .wa-cal .c { border: 0; border-radius: .6rem; background: color-mix(in srgb, var(--black) 5%, var(--white)); position: relative; display: grid; place-items: start center; padding-top: .3rem; font-size: .8rem; color: var(--black); }
+  .wa-cal .c.o { color: color-mix(in srgb, var(--black) 30%, var(--white)); background: transparent; cursor: default; }
+  .wa-cal .c::after { content: ''; position: absolute; bottom: .35rem; width: .7rem; height: .7rem; border-radius: 50%; transform: scale(0); transition: transform .25s var(--ease); }
+  .wa-cal .c[data-s='1']::after { transform: scale(1); border: 2px solid var(--blue); }
+  .wa-cal .c[data-s='2']::after { transform: scale(1); background: var(--blue); border: 2px solid var(--blue); }
+  .wa-cal .c[data-s='2'] { background: color-mix(in srgb, var(--blue) 10%, var(--white)); }
+  .wa-cal .foot { margin: 0; color: var(--muted); }
+
+  /* garden */
+  .wa-blobs svg, .wa-cap svg, .wa-ask svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .wa-blobs .b path { fill: color-mix(in srgb, var(--blue) 12%, var(--white)); stroke: var(--blue); stroke-width: 1.5; transition: fill .25s; }
+  .wa-blobs .b:hover path { fill: color-mix(in srgb, var(--blue) 22%, var(--white)); }
+  .wa-blobs .b { cursor: pointer; }
+  .wa-blobs text { font-family: var(--font-sans); fill: var(--blue); text-anchor: middle; pointer-events: none; }
+  .wa-blobs .nm { font-size: 11px; fill: var(--black); }
+  .wa-cap button { position: absolute; left: 1rem; bottom: 1rem; padding: .55rem 1rem; border: 1px solid var(--black); border-radius: 999px; background: var(--white); }
+  .wa-cap button:hover { background: var(--black); color: var(--white); }
+  .wa-cap .tag rect { fill: var(--white); stroke: var(--black); stroke-width: 1; } .wa-cap .tag text { font: 10px var(--font-sans); fill: var(--black); text-anchor: middle; pointer-events: none; }
+  .wa-cap .tag.on rect { fill: var(--blue); stroke: var(--blue); } .wa-cap .tag.on text { fill: var(--white); }
+  .wa-cap .lk { stroke: var(--blue); stroke-width: 1.6; } .wa-cap .lk.p { stroke-dasharray: 4 4; stroke-width: 1.2; }
+  .wa-cap .nd { fill: var(--black); }
+  .wa-cap .ok, .wa-cap .no { font: 700 13px var(--font-sans); cursor: pointer; text-anchor: middle; }
+  .wa-cap .ok { fill: var(--blue); } .wa-cap .no { fill: var(--black); }
+  .wa-cap .hint { font: 10px var(--font-mono); fill: var(--muted); }
+  .wa-ask { position: absolute; inset: 0; padding: .8rem; display: grid; grid-template-rows: auto 1fr auto; gap: .5rem; }
+  .wa-ask .qs { display: flex; flex-wrap: wrap; gap: .4rem; position: relative; z-index: 2; }
+  .wa-ask .qs button { padding: .4rem .7rem; border: 1px solid var(--black); border-radius: 999px; background: var(--white); font-size: .78rem; text-align: left; }
+  .wa-ask .qs button[aria-pressed='true'], .wa-ask .qs button:hover { background: var(--blue); border-color: var(--blue); color: var(--white); }
+  .wa-ask svg { position: relative; inset: auto; }
+  .wa-ask .dot { fill: var(--white); stroke: var(--black); stroke-width: 1.4; transition: fill .4s, r .4s, stroke .4s; }
+  .wa-ask .dot.priv { stroke-dasharray: 3 3; }
+  .wa-ask .dot.lit { fill: var(--blue); stroke: var(--blue); }
+  .wa-ask .ln { stroke: var(--blue); stroke-width: 1.4; }
+  .wa-ask .st { margin: 0; color: var(--muted); }
+
+  /* loom */
+  .wa-cork { position: absolute; inset: 0; display: grid; grid-template-rows: 1fr auto; }
+  .wa-cork .board { position: relative; background-color: var(--white); background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px); background-size: 20px 20px; touch-action: none; }
+  .wa-cork .card { position: absolute; width: 8.6rem; padding: .7rem .7rem .6rem; background: var(--white); border: 1px solid var(--black); box-shadow: 3px 4px 0 var(--black); cursor: grab; }
+  .wa-cork .card.drag { cursor: grabbing; box-shadow: 8px 12px 0 var(--blue); z-index: 3; }
+  .wa-cork .card::before { content: ''; position: absolute; top: -.4rem; left: 50%; width: .8rem; height: .8rem; margin-left: -.4rem; border-radius: 50%; background: var(--blue); }
+  .wa-cork .card b { display: block; font-size: .9rem; letter-spacing: -0.01em; }
+  .wa-cork .card .mono { color: var(--muted); font-size: .68rem; display: flex; justify-content: space-between; margin-top: 1.4rem; }
+  .wa-cork .card.done { background: color-mix(in srgb, var(--blue) 9%, var(--white)); border-color: var(--blue); }
+  .wa-cork .count, .wa-page .count { display: flex; gap: .5rem; align-items: center; padding: .6rem .9rem; border-top: 1px solid var(--line); color: var(--muted); background: var(--white); }
+  .wa-cork .count span:first-child, .wa-page .count span:first-child { color: var(--black); }
+  .wa-cork .count i, .wa-page .count i { flex: 1; height: 3px; background: var(--line); }
+  .wa-cork .count b, .wa-page .count b { display: block; height: 100%; width: 0; background: var(--blue); transition: width .4s var(--ease); }
+  .wa-binder { position: absolute; inset: 0; display: grid; grid-template-columns: 1.1fr .9fr; }
+  .wa-binder .tree { list-style: none; margin: 0; padding: .8rem .6rem; border-right: 1px solid var(--line); overflow: auto; font-size: .88rem; }
+  .wa-binder .tree li { list-style: none; }
+  .wa-binder .tree button { all: unset; display: flex; gap: .4rem; align-items: center; width: 100%; padding: .28rem .4rem; cursor: pointer; box-sizing: border-box; border-radius: 4px; }
+  .wa-binder .tree button:hover { background: color-mix(in srgb, var(--black) 5%, var(--white)); }
+  .wa-binder .tree button[aria-current='true'] { background: var(--blue); color: var(--white); }
+  .wa-binder .tree button:focus-visible { outline: 2px solid var(--blue); }
+  .wa-binder .tree .ts { font-family: var(--font-mono); font-size: .7rem; letter-spacing: .1em; color: var(--muted); }
+  .wa-binder .tree .ts[aria-current='true'] { color: var(--white); }
+  .wa-binder .tree .chev { display: inline-block; width: .8rem; transition: transform .2s; }
+  .wa-binder .tree .open > button .chev { transform: rotate(90deg); }
+  .wa-binder .tree ul { list-style: none; margin: 0; padding-left: 1rem; display: none; }
+  .wa-binder .tree .open > ul { display: block; }
+  .wa-binder .tree .dot { width: .45rem; height: .45rem; border-radius: 50%; background: var(--black); margin-left: auto; opacity: .5; }
+  .wa-binder .insp { padding: 1.2rem; display: grid; align-content: start; gap: .5rem; }
+  .wa-binder .ty { margin: 0; color: var(--blue); }
+  .wa-binder .ti { margin: 0; font-family: Georgia, 'Times New Roman', serif; font-size: 2rem; line-height: 1.05; letter-spacing: -0.01em; }
+  .wa-page { position: absolute; inset: 0; display: grid; grid-template-rows: 1fr auto auto; }
+  .wa-page .paper { padding: 1.4rem 1.6rem; font-family: Georgia, 'Times New Roman', serif; font-size: 1.25rem; line-height: 1.55; outline: none; overflow: auto; caret-color: var(--blue); }
+  .wa-page .paper:empty::before { content: attr(data-ph); color: var(--muted); }
+  .wa-page .paper:first-letter { font-size: 3.2em; float: left; line-height: .8; padding: .08em .1em 0 0; color: var(--blue); font-weight: 700; }
+  .wa-page .saved { margin: 0; padding: .35rem .9rem .6rem; color: var(--muted); background: var(--white); opacity: 0; transition: opacity .4s; }
+  .wa-page .saved.on { opacity: 1; }
+</style>

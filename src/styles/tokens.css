@@ -1,0 +1,26 @@
+/* Design tokens — Electric Editorial.
+   Blue / white / black are confirmed. Off-white and soft-black are proposals (still open in 02-visual-identity-system.md). */
+:root {
+  --blue: #123bff;
+  --white: #fafaf8;
+  --black: #0b0b0e;
+  --line: color-mix(in srgb, var(--black) 18%, transparent);
+  --muted: color-mix(in srgb, var(--black) 58%, var(--white));
+
+  --font-sans: 'Figtree Variable', system-ui, sans-serif;
+  /* Signature uses static cuts: stroked variable fonts reveal overlapping contours */
+  --font-name: 'Figtree', system-ui, sans-serif;
+  --font-script: 'Pinyon Script', cursive;
+  --font-mono: 'DM Mono', ui-monospace, monospace;
+
+  /* fluid type scale */
+  --step--1: clamp(0.72rem, 0.7rem + 0.1vw, 0.8rem);
+  --step-0: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+  --step-1: clamp(1.35rem, 1.2rem + 0.7vw, 1.75rem);
+  --step-2: clamp(1.9rem, 1.5rem + 2vw, 3rem);
+  --step-3: clamp(2.8rem, 2rem + 4vw, 5.5rem);
+  --step-4: clamp(4rem, 2rem + 10vw, 11rem);
+
+  --gutter: clamp(1.1rem, 3vw, 2.5rem);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}

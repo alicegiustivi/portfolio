@@ -1,0 +1,193 @@
+---
+import Base from '../layouts/Base.astro';
+
+const swatches = [
+  { name: 'Electric Blue', hex: '#123BFF', role: 'Connection, state, signature. Used sparingly.', bg: 'var(--blue)', fg: 'var(--white)', note: '6.8 : 1 against white · text-safe' },
+  { name: 'Paper White', hex: '#FAFAF8', role: 'Dominant surface. Proposal — exact value still open.', bg: 'var(--white)', fg: 'var(--black)', note: 'Base canvas', outline: true },
+  { name: 'Ink Black', hex: '#0B0B0E', role: 'Structure, type, contrast. Proposal — exact value still open.', bg: 'var(--black)', fg: 'var(--white)', note: '19 : 1 against white' },
+];
+const scale = [
+  ['Step 4', 'Display', 'var(--step-4)', 'Curious'],
+  ['Step 3', 'Headline', 'var(--step-3)', 'Connections, not categories'],
+  ['Step 2', 'Title', 'var(--step-2)', 'Interdisciplinarità e sperimentazione'],
+  ['Step 1', 'Lead', 'var(--step-1)', 'Un portfolio che si esplora, non si scorre.'],
+  ['Step 0', 'Body', 'var(--step-0)', 'I started every project by understanding the context, the people and the business behind the problem, and only then moved to the interface.'],
+];
+---
+<Base title="Alice Giustivi — Specimen">
+  <!-- 01 · SIGNATURE -->
+  <section class="hero" id="hero" aria-labelledby="name">
+    <p class="mono hint">Move across the name — or touch and drag. Drag the word <em>curiosity</em> anywhere.</p>
+    <h1 id="name" class="name" aria-label="Alice Giustivi">
+      <span class="line" aria-hidden="true" data-line>{[...'ALICE'].map((c) => <span class="ch" data-ch data-c={c}>{c}</span>)}</span>
+      <span class="line" aria-hidden="true" data-line>{[...'GIUSTIVI'].map((c) => <span class="ch" data-ch data-c={c}>{c}</span>)}</span>
+    </h1>
+    <button class="floater script" id="floater" type="button" aria-label="Draggable decorative word: curiosity. Use arrow keys to move it.">curiosity</button>
+    <div class="hero-foot">
+      <p class="lead">A multidisciplinary mind, shown as a system of connections. <span class="script accent">sophisticated at first sight</span></p>
+      <p class="mono">N° 00 — Foundations</p>
+    </div>
+  </section>
+
+  <hr class="rule" />
+
+  <!-- 02 · COLOUR -->
+  <section class="block" aria-labelledby="colour-h">
+    <div class="block-head">
+      <span class="mono">01</span>
+      <h2 id="colour-h">Colour</h2>
+      <p class="muted">Light-dominant. Blue is the thread, never the wallpaper. Black text on blue fails contrast (3.1 : 1), so on blue we only set white.</p>
+    </div>
+    <div class="swatches">
+      {swatches.map((s) => (
+        <figure class:list={['swatch', { outline: s.outline }]} style={`--bg:${s.bg};--fg:${s.fg}`}>
+          <figcaption>
+            <strong>{s.name}</strong>
+            <span class="mono">{s.hex}</span>
+            <span class="role">{s.role}</span>
+            <span class="mono small">{s.note}</span>
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+    <div class="balance" role="img" aria-label="Intended colour balance: roughly 80 percent white, 14 percent black, 6 percent blue">
+      <span style="flex:80"></span><span style="flex:14"></span><span style="flex:6"></span>
+    </div>
+    <p class="mono small">Intended balance ≈ 80 white · 14 black · 6 blue</p>
+  </section>
+
+  <hr class="rule" />
+
+  <!-- 03 · TYPE -->
+  <section class="block" aria-labelledby="type-h">
+    <div class="block-head">
+      <span class="mono">02</span>
+      <h2 id="type-h">Typography</h2>
+      <p class="muted">Three roles: geometric sans carries the voice, script interrupts it, mono catalogues it. Chosen pairing: Figtree + Pinyon Script, with DM Mono for metadata.</p>
+    </div>
+
+    <div class="scale">
+      {scale.map(([step, role, size, text]) => (
+        <div class="row">
+          <span class="mono small">{step}<br />{role}</span>
+          <p style={`font-size:${size}`} class:list={[{ tight: step === 'Step 4' || step === 'Step 3' }]}>{text}</p>
+        </div>
+      ))}
+      <div class="row">
+        <span class="mono small">Accent<br />Script</span>
+        <p class="script" style="font-size:clamp(3rem,2rem + 6vw,8rem)">where ideas <span class="blue">meet</span></p>
+      </div>
+      <div class="row">
+        <span class="mono small">Meta<br />Mono</span>
+        <p class="mono">N° 02 — The Garden / Knowledge · 31.10 → 11.11.2026 · Paused by choice</p>
+      </div>
+    </div>
+  </section>
+
+  <hr class="rule" />
+
+  <!-- 04 · INDEX PROTOTYPE -->
+  <section class="block" aria-labelledby="index-h">
+    <div class="block-head">
+      <span class="mono">03</span>
+      <h2 id="index-h">The index, as a thing you touch</h2>
+      <p class="muted">A first sketch of the interconnected index. Choose any node to light up what it touches. The connections here are <strong>illustrative placeholders</strong> — the real ones will be written with you.</p>
+    </div>
+    <div class="graph-wrap">
+      <svg id="graph" viewBox="0 0 800 470" role="group" aria-label="Interactive map of projects, experiences and interests"></svg>
+      <p class="mono small legend" id="graph-status" aria-live="polite">Nothing selected</p>
+      <div class="key mono small"><span class="k k-p"></span>Project <span class="k k-e"></span>Experience <span class="k k-i"></span>Interest</div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <span class="mono">Next: navigation + page transitions</span>
+    <span class="script" style="font-size:2.6rem">to be continued</span>
+  </footer>
+</Base>
+
+<script>
+  import '../scripts/specimen';
+</script>
+
+<style>
+  /* HERO */
+  .hero { position: relative; min-height: calc(100svh - 3.4rem); padding: 2rem var(--gutter) 1.5rem; display: grid; grid-template-rows: auto 1fr auto; overflow: hidden; touch-action: pan-y; }
+  .hint { color: var(--muted); max-width: 46ch; }
+  .hint em { font-style: normal; color: var(--blue); }
+  .name { font-family: var(--font-name); margin: 0; align-self: center; font-weight: 800; font-size: clamp(3.4rem, 21vw, 22rem); line-height: .86; letter-spacing: -0.035em; user-select: none; }
+  .line { display: block; white-space: nowrap; }
+  /* Outline = stroked glyph underneath + solid glyph on top, so overlapping contours inside letters never show. */
+  .ch { --p: 0; --ink: color-mix(in srgb, var(--blue) calc(var(--p) * 100%), var(--black)); position: relative; display: inline-block; color: var(--ink); -webkit-text-stroke: 3px var(--ink); transform: translateY(calc(var(--p) * -0.035em)); }
+  .ch::after { content: attr(data-c); position: absolute; inset: 0; color: color-mix(in srgb, var(--blue) calc(var(--p) * 100%), var(--white)); -webkit-text-stroke: 0; }
+  .floater { position: absolute; left: 62%; top: 22%; z-index: 3; background: none; border: 0; padding: .1em .3em; cursor: grab; font-size: clamp(3rem, 2rem + 6vw, 8rem); color: var(--blue); touch-action: none; user-select: none; -webkit-user-select: none; transition: transform .35s var(--ease); }
+  .floater:active, .floater.dragging { cursor: grabbing; transform: rotate(-4deg) scale(1.04); }
+  .hero-foot { display: flex; justify-content: space-between; align-items: end; gap: 2rem; flex-wrap: wrap; }
+  .lead { max-width: 34ch; font-size: var(--step-1); line-height: 1.25; margin: 0; }
+  .accent { color: var(--blue); font-size: 1.9em; display: inline-block; vertical-align: -0.1em; }
+
+  /* BLOCKS */
+  .block { padding: clamp(3rem, 8vw, 7rem) var(--gutter); display: grid; gap: 2.5rem; }
+  .block-head { display: grid; grid-template-columns: 4rem 1fr; gap: .5rem 1rem; align-items: baseline; }
+  .block-head h2 { margin: 0; font-size: var(--step-3); line-height: 1; letter-spacing: -0.03em; font-weight: 700; }
+  .block-head p { grid-column: 2; max-width: 58ch; margin: .5rem 0 0; }
+  .muted { color: var(--muted); }
+  .small { font-size: .7rem; color: var(--muted); }
+
+  .swatches { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 0; border: 1px solid var(--line); }
+  .swatch { margin: 0; min-height: 20rem; padding: 1.25rem; background: var(--bg); color: var(--fg); display: flex; align-items: flex-end; }
+  .swatch.outline { border-inline: 1px solid var(--line); }
+  .swatch figcaption { display: grid; gap: .35rem; max-width: 28ch; }
+  .swatch strong { font-size: var(--step-1); font-weight: 600; }
+  .swatch .small { color: inherit; opacity: .75; }
+  .role { font-size: .92rem; }
+  .balance { display: flex; height: .9rem; border: 1px solid var(--line); }
+  .balance span:nth-child(1) { background: var(--white); }
+  .balance span:nth-child(2) { background: var(--black); }
+  .balance span:nth-child(3) { background: var(--blue); }
+
+  .scale .row { display: grid; grid-template-columns: 6rem 1fr; gap: 1rem; padding: 1.4rem 0; border-top: 1px solid var(--line); align-items: baseline; }
+  .scale .row:last-child { border-bottom: 1px solid var(--line); }
+  .scale p { margin: 0; line-height: 1.05; }
+  .scale p.tight { letter-spacing: -0.04em; font-weight: 700; }
+  .blue { color: var(--blue); }
+
+  /* GRAPH */
+  .graph-wrap { position: relative; border: 1px solid var(--line); padding: 1rem; background: radial-gradient(circle at 1px 1px, var(--line) 1px, transparent 0) 0 0 / 28px 28px; }
+  #graph { width: 100%; height: auto; display: block; overflow: visible; }
+  .legend { margin: .5rem 0 0; min-height: 1.4em; color: var(--black); }
+  .key { display: flex; gap: 1rem; align-items: center; margin-top: .5rem; }
+  .k { display: inline-block; width: .8rem; height: .8rem; border-radius: 50%; margin-right: -.4rem; }
+  .k-p { background: var(--black); }
+  .k-e { border: 1.5px solid var(--black); }
+  .k-i { background: var(--blue); width: .45rem; height: .45rem; }
+
+  .foot { display: flex; justify-content: space-between; align-items: center; padding: 2rem var(--gutter) 3rem; border-top: 1px solid var(--line); }
+
+  @media (max-width: 760px) {
+    .swatches { grid-template-columns: 1fr; }
+    .swatch { min-height: 11rem; }
+    .swatch.outline { border-inline: 0; border-block: 1px solid var(--line); }
+    .block-head { grid-template-columns: 1fr; }
+    .block-head p { grid-column: 1; }
+    .scale .row { grid-template-columns: 1fr; gap: .4rem; }
+    .floater { left: 38%; top: 30%; }
+    .bar span:nth-child(2) { display: none; }
+  }
+</style>
+
+<style is:global>
+  #graph .edge { stroke: var(--black); stroke-opacity: .22; stroke-width: 1; transition: stroke .3s, stroke-opacity .3s, stroke-width .3s; fill: none; }
+  #graph .edge.on { stroke: var(--blue); stroke-opacity: 1; stroke-width: 2; }
+  #graph .node { cursor: pointer; transition: opacity .3s; outline: none; }
+  #graph .node.dim { opacity: .18; }
+  #graph .node:focus-visible .hit { stroke: var(--blue); stroke-width: 2; stroke-dasharray: 3 3; }
+  #graph .hit { fill: transparent; stroke: transparent; }
+  #graph .p-dot { fill: var(--black); transition: fill .3s; }
+  #graph .e-dot { fill: var(--white); stroke: var(--black); stroke-width: 1.5; transition: stroke .3s; }
+  #graph .i-dot { fill: var(--blue); }
+  #graph .node.active .p-dot { fill: var(--blue); }
+  #graph .node.active .e-dot { stroke: var(--blue); stroke-width: 2.5; }
+  #graph .lbl { font-family: var(--font-mono); font-size: 13px; letter-spacing: .05em; text-transform: uppercase; fill: var(--black); }
+  #graph .lbl-i { font-family: var(--font-script); font-size: 34px; fill: var(--blue); text-transform: none; letter-spacing: 0; }
+</style>

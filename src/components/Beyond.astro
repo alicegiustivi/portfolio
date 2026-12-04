@@ -1,0 +1,103 @@
+---
+import { experiences, skillGroups, skillLabel } from '../data/beyond';
+import { ui, type Lang } from '../data/ui';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = ui[lang].beyond;
+---
+<section class="beyond" id="beyond" aria-labelledby="beyond-h">
+  <header class="top">
+    <h2 id="beyond-h" class="mono kicker">{t.kicker}</h2>
+  </header>
+
+  <div class="bd-trk">
+    <div class="bd-st">
+      <p class="mono bd-lab" aria-hidden="true">{t.lab}</p>
+
+      <ol class="bd-list">
+        {experiences.map((e) => (
+          <li class="bd-row" data-s={e.skills.join('|')}>
+            <div class="bd-h"><h3 class="bd-t">{e.word[lang]}</h3><span class="mono bd-p">{e.period[lang]}</span></div>
+            <div class="bd-b"><div class="bd-bi">
+              <p class="mono bd-o">{e.org[lang]}</p>
+              <p class="bd-r">{e.role[lang]}</p>
+              <ul class="bd-f">{e.facts[lang].map((f) => <li>{f}</li>)}</ul>
+              <p class="bd-fn">{e.skills.map((s) => <span>{skillLabel(s, lang)}</span>)}</p>
+            </div></div>
+          </li>
+        ))}
+      </ol>
+
+      <div class="bd-ix">
+        <p class="mono bd-ixh">{t.ix} <span>{t.hint}</span></p>
+        <div class="bd-cols">
+          {[skillGroups.slice(0, 2), skillGroups.slice(2)].map((col) => (
+            <div class="bd-col">
+              {col.map((g) => (
+                <div>
+                  <p class="mono bd-n">{g.name[lang]}</p>
+                  <ul>{g.items.map((s) => (
+                    <li class="bd-ir" data-k={s.id} tabindex="0">
+                      <span>{s.label[lang]}</span><i aria-hidden="true"></i>
+                      {s.note && <span class="mono bd-l">{s.note[lang]}</span>}
+                    </li>
+                  ))}</ul>
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  .beyond { --nav: 3.4rem; position: relative; border-top: 1px solid var(--line); background: var(--white); padding-bottom: 4rem; }
+  .beyond .top { display: flex; justify-content: space-between; padding: 1.4rem var(--gutter) 1.4rem; }
+  .beyond .kicker { margin: 0; font-weight: 400; color: var(--blue); }
+
+  /* A tall track holding a sticky stage. While it scrolls past, the engine sets --p (0 → 1) and --ix on the stage:
+     the running order opens line by line, then steps aside for the index of skills. */
+  .beyond .bd-trk { height: 360svh; position: relative; margin: 0 var(--gutter); }
+  .beyond .bd-st { position: sticky; top: var(--nav); height: calc(100svh - var(--nav) - 1rem); overflow: hidden; container-type: size; background: var(--white); border: 1px solid var(--black); isolation: isolate; --p: 0; --ix: 0; }
+  .beyond .bd-st .mono { font-size: .72rem; letter-spacing: .02em; }
+  .beyond .bd-lab { position: absolute; left: 1.2rem; top: 1rem; margin: 0; z-index: 5; color: var(--muted); }
+
+  .beyond .bd-list { position: absolute; left: 3cqw; top: 3.2rem; bottom: 1.2rem; width: calc(94cqw - var(--ix) * 64cqw); margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; }
+  .beyond .bd-row { flex: calc(.34 + var(--o, 0) * 3.4) 1 0; min-height: 0; overflow: hidden; border-top: 1px solid var(--black); display: flex; flex-direction: column; }
+  .beyond .bd-h { display: flex; align-items: baseline; gap: 1.2rem; padding-top: .35rem; flex: none; }
+  .beyond .bd-p { margin-left: auto; color: var(--muted); white-space: nowrap; }
+  .beyond .bd-t { margin: 0; font-family: var(--font-name); font-weight: 800; letter-spacing: -.04em; line-height: .95; white-space: nowrap; font-size: calc(clamp(1.5rem, 3.6cqh, 2.6rem) + var(--o, 0) * min(7cqw, 12cqh) * (1 - var(--ix) * .6)); color: color-mix(in srgb, var(--blue) calc(max(var(--o, 0), var(--hit, 0)) * 100%), var(--black)); }
+  .beyond .bd-row.hit { --hit: 1; }
+  .beyond .bd-b { min-height: 0; opacity: calc((var(--o, 0) - .35) * 1.8); }
+  .beyond .bd-bi { padding-top: .5rem; display: grid; gap: .1rem; max-width: 56ch; }
+  .beyond .bd-o { margin: 0 0 .4rem; color: var(--muted); }
+  .beyond .bd-r { margin: 0 0 .5rem; font-size: clamp(1.1rem, 2cqw, 1.6rem); font-weight: 600; letter-spacing: -.02em; }
+  .beyond .bd-f { margin: 0; padding: 0; list-style: none; display: grid; gap: .45rem; font-size: clamp(.8rem, 1.25cqw, .95rem); line-height: 1.3; }
+  .beyond .bd-fn { margin: .7rem 0 0; font-size: clamp(.85rem, 1.3cqw, 1rem); font-weight: 600; display: flex; gap: .3rem 1.1rem; flex-wrap: wrap; color: var(--blue); }
+
+  /* the index of skills */
+  .beyond .bd-ix { position: absolute; right: 3cqw; top: 3.2rem; bottom: 1.2rem; width: 62cqw; opacity: calc((var(--ix) - .3) * 1.5); transform: translateX(calc((1 - var(--ix)) * 6cqw)); display: flex; flex-direction: column; min-height: 0; visibility: hidden; }
+  .beyond .bd-st.ix-on .bd-ix { visibility: visible; }
+  .beyond .bd-ixh { margin: 0 0 1rem; color: var(--blue); } .beyond .bd-ixh span { color: var(--muted); }
+  .beyond .bd-cols { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 3cqw; }
+  .beyond .bd-col { display: flex; flex-direction: column; gap: clamp(1rem, 4cqh, 2.2rem); min-height: 0; }
+  .beyond .bd-n { margin: 0 0 .25rem; color: var(--muted); } .beyond .bd-col ul { margin: 0; padding: 0; list-style: none; }
+  .beyond .bd-ir { display: flex; align-items: baseline; gap: .5rem; padding: .18rem 0; font-size: clamp(.82rem, min(1.9cqw, 3.1cqh), 1.45rem); font-weight: 600; letter-spacing: -.02em; line-height: 1.1; cursor: default; transition: color .2s; outline-offset: 2px; }
+  .beyond .bd-ir i { flex: 1; border-bottom: 1px dotted color-mix(in srgb, var(--black) 45%, var(--white)); transform: translateY(-.25em); min-width: .8rem; }
+  .beyond .bd-l { color: var(--blue); text-align: right; font-size: .62rem !important; letter-spacing: .03em; white-space: nowrap; }
+  .beyond .bd-ir:hover, .beyond .bd-ir:focus-visible { color: var(--blue); }
+
+  /* narrow or portrait stages: the lines become a strip along the top, the index takes the rest */
+  @container (max-width: 760px) {
+    .beyond .bd-list { width: 94cqw; bottom: calc(1.2rem + var(--ix) * 55cqh); }
+    .beyond .bd-t { font-size: calc(clamp(1.1rem, 2.6cqh, 2.2rem) + var(--o, 0) * min(10cqw, 9cqh) * (1 - var(--ix) * .7)); line-height: 1.05; }
+    .beyond .bd-ix { left: 3cqw; right: 3cqw; width: auto; top: auto; height: 52cqh; transform: translateY(calc((1 - var(--ix)) * 6cqh)); }
+    .beyond .bd-cols { gap: 0 4cqw; }
+    .beyond .bd-ir { font-size: clamp(.74rem, 3.4cqw, 1rem); gap: .4rem; } .beyond .bd-l { font-size: .54rem !important; margin-left: auto; } .beyond .bd-ir i { flex: 0 0 0; min-width: 0; border: 0; }
+  }
+  @media (hover: none) { .beyond .bd-ixh span { display: none; } }
+  @media (max-width: 700px) { .beyond .bd-trk { height: 320svh; } }
+  @media (prefers-reduced-motion: reduce) { .beyond .bd-st * { transition: none !important; } }
+</style>

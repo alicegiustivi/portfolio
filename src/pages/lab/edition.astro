@@ -1,0 +1,196 @@
+---
+import Base from '../../layouts/Base.astro';
+import { lenses, starts, projects, experiences } from '../../data/edition';
+
+/* Section 07, three directions. Same facts, same ingredients (projects, experiences, skills, the sentence from section 05).
+   What differs is the choice the visitor makes and how the artifact answers. English only here. */
+const L = 'en' as const;
+const variants = [
+  { n: '1 — The cover', d: 'One question: which language do you speak with her? Fashion, Culture or Technology (her three central interests). The cover is recomposed, not recoloured: a different layout, a different project, experience and set of skills for each. Type your name and it is printed on it.' },
+  { n: '2 — The fold', d: 'A one-sheet zine, eight panels. You make three picks (a language, a project, an experience) and each one prints into the panels, which also pull in the skills and the sentence that go with it. Then fold the sheet into a booklet and unfold it again.' },
+  { n: '3 — Where would you start?', d: 'Her approach, from her own documents: context, people, business, then making. Tap the words in the order you would tackle a problem. The order is the edition: the first word becomes the headline and gets the most space, the last gets a line.' },
+];
+---
+<Base title="Lab — Section 07" lang="en">
+  <div class="wrap">
+    <p class="mono kicker">Lab · Section 07 · The Personal Edition</p>
+    <h1>Three directions</h1>
+    <p class="lead muted">Every one ends in a poster-sized composition you could save as an image. Try each one: choose, change your mind, choose again.</p>
+  </div>
+
+  <!-- 1 -->
+  <section class="wrap sec"><h2 class="ph">{variants[0].n}</h2><p class="pd">{variants[0].d}</p></section>
+  <div class="ed wrap" id="d1">
+    <div class="ed-ctl">
+      <p class="mono">Pick a language</p>
+      <div class="ed-seg big" role="radiogroup" aria-label="Language">
+        {lenses.map((l) => <button type="button" role="radio" aria-checked="false" data-id={l.id}>{l.word[L]}</button>)}
+      </div>
+      <label class="ed-name mono">Your name (optional)<input type="text" maxlength="24" autocomplete="off" placeholder="Printed on the cover" /></label>
+    </div>
+    <div class="ed-stage"><div class="e1 e1--fashion" aria-live="polite"></div></div>
+  </div>
+
+  <!-- 2 -->
+  <section class="wrap sec"><h2 class="ph">{variants[1].n}</h2><p class="pd">{variants[1].d}</p></section>
+  <div class="ed ed--wide wrap" id="d2">
+    <div class="ed-ctl">
+      <p class="mono">1 · A language</p>
+      <div class="ed-seg" data-g="lens" role="group" aria-label="Language">{lenses.map((l) => <button type="button" aria-checked="false" role="radio" data-id={l.id}>{l.word[L]}</button>)}</div>
+      <p class="mono">2 · A project</p>
+      <div class="ed-seg" data-g="proj" role="group" aria-label="Project">{projects.map((p) => <button type="button" aria-checked="false" role="radio" data-id={p.slug}>{p.title}</button>)}</div>
+      <p class="mono">3 · An experience</p>
+      <div class="ed-seg" data-g="exp" role="group" aria-label="Experience">{experiences.filter((e) => e.id !== 'hosp').map((e) => <button type="button" aria-checked="false" role="radio" data-id={e.id}>{e.word[L]}</button>)}</div>
+      <label class="ed-name mono">Made for<input type="text" maxlength="24" autocomplete="off" placeholder="Your name (optional)" /></label>
+      <button class="ed-fold mono" type="button" data-fold aria-pressed="false">Fold it up</button>
+    </div>
+    <div class="ed-stage"><div class="e2" role="group" aria-label="The zine sheet">
+      {Array.from({ length: 8 }, (_, i) => <div class="pn empty" style={`--c:${i % 4};--r:${Math.floor(i / 4)};--z:${i};--rot:${[-4, 3, -2, 5, -5, 2, 4, -3][i]}deg`}></div>)}
+    </div></div>
+  </div>
+
+  <!-- 3 -->
+  <section class="wrap sec"><h2 class="ph">{variants[2].n}</h2><p class="pd">{variants[2].d}</p></section>
+  <div class="ed wrap" id="d3">
+    <div class="ed-ctl">
+      <p class="mono">Tap in the order you'd start</p>
+      <div class="ed-seg words" role="group" aria-label="Words">
+        {starts.map((s) => <button type="button" aria-pressed="false" data-id={s.id}><span>{s.word[L]}</span></button>)}
+      </div>
+      <button class="ed-fold mono" type="button" data-reset hidden>Start again</button>
+    </div>
+    <div class="ed-stage"><div class="e3" aria-live="polite">
+      <p class="e3-top mono"><span>The Personal Edition</span><span>Running order</span></p>
+      <h3 class="e3-head"></h3>
+      <ol class="e3-rows"></ol>
+      <p class="e3-foot mono"><span>Alice Giustivi</span><span>Venice / Milan</span></p>
+    </div></div>
+  </div>
+</Base>
+
+<script>
+  import { initCover, initFold, initRunning } from '../../scripts/lab/edition';
+  document.addEventListener('astro:page-load', () => {
+    const a = document.getElementById('d1'), b = document.getElementById('d2'), c = document.getElementById('d3');
+    if (a && !a.dataset.ready) { a.dataset.ready = '1'; initCover(a); }
+    if (b && !b.dataset.ready) { b.dataset.ready = '1'; initFold(b); }
+    if (c && !c.dataset.ready) { c.dataset.ready = '1'; initRunning(c); }
+  });
+</script>
+
+<style is:global>
+  .wrap { padding: 0 var(--gutter); }
+  .wrap.sec { margin-top: 3.5rem; } .ph { margin: 0 0 .4rem; font-size: var(--step-1); } .pd { margin: 0 0 1.2rem; max-width: 66ch; color: var(--muted); }
+  .kicker { color: var(--blue); margin: 1.5rem 0 0; } .lead { margin: 0 0 1rem; max-width: 60ch; } .muted { color: var(--muted); }
+
+  /* shared harness */
+  .ed { display: grid; grid-template-columns: minmax(15rem, 22rem) minmax(0, 36rem); gap: clamp(1.5rem, 5vw, 4rem); align-items: start; padding-bottom: 2rem; }
+  .ed.ed--wide { grid-template-columns: minmax(15rem, 20rem) minmax(0, 1fr); }
+  .ed-ctl { display: grid; gap: .7rem; align-content: start; position: sticky; top: 6rem; }
+  .ed-ctl > p { margin: .6rem 0 0; color: var(--blue); }
+  .ed-seg { display: flex; flex-wrap: wrap; gap: .4rem; }
+  .ed-seg button { cursor: pointer; background: none; border: 1px solid var(--black); border-radius: 999px; padding: .35rem .85rem; font-weight: 600; letter-spacing: -.01em; transition: background .2s, color .2s, border-color .2s; }
+  .ed-seg button:hover { border-color: var(--blue); color: var(--blue); }
+  .ed-seg button[aria-checked=true], .ed-seg button[aria-pressed=true] { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .ed-seg.big { display: grid; gap: 0; }
+  .ed-seg.big button { text-align: left; border: 0; border-top: 1px solid var(--black); border-radius: 0; padding: .1rem 0 .25rem; font-weight: 800; letter-spacing: -.05em; font-size: clamp(2.6rem, 2rem + 3vw, 4.2rem); line-height: 1; color: transparent; -webkit-text-stroke: 1.5px var(--black); }
+  .ed-seg.big button:last-child { border-bottom: 1px solid var(--black); }
+  .ed-seg.big button:hover { -webkit-text-stroke-color: var(--blue); color: transparent; }
+  .ed-seg.big button[aria-checked=true] { background: none; color: var(--blue); -webkit-text-stroke: 0; }
+  .ed-name { display: grid; gap: .3rem; margin-top: .6rem; color: var(--muted); }
+  .ed-name input { font: inherit; text-transform: none; letter-spacing: 0; font-size: 1rem; padding: .45rem 0; border: 0; border-bottom: 1px solid var(--black); background: none; border-radius: 0; color: var(--black); }
+  .ed-name input:focus-visible { outline: 0; border-color: var(--blue); }
+  .ed-fold { justify-self: start; margin-top: .8rem; cursor: pointer; background: var(--black); color: #fff; border: 0; padding: .6rem 1rem; border-radius: 999px; }
+  .ed-fold:hover { background: var(--blue); }
+  .ed-stage { container-type: inline-size; }
+  @media (max-width: 860px) { .ed, .ed.ed--wide { grid-template-columns: 1fr; } .ed-ctl { position: static; } }
+
+  /* ───── 1 — The cover ───── */
+  .e1 { --bg: var(--white); --ink: var(--black); --ac: var(--blue); position: relative; aspect-ratio: 4 / 5; width: 100%; background: var(--bg); color: var(--ink); overflow: hidden; container-type: inline-size; box-shadow: 0 0 0 1px var(--line); transition: background .6s var(--ease), color .6s var(--ease); display: grid; padding: 5cqw; }
+  .e1 > * { margin: 0; transition: opacity .5s, transform .7s var(--ease); }
+  .e1.swap > * { opacity: 0; transform: translateY(2cqw); transition: none; }
+  .e1-top { display: flex; justify-content: space-between; font-size: 2.3cqw; }
+  .e1-word { font-family: var(--font-name); font-weight: 800; line-height: .85; letter-spacing: -.055em; display: flex; }
+  .e1-word span { display: inline-block; transition: transform .8s var(--ease) calc(var(--i) * 40ms); }
+  .e1-sig { font-size: 11cqw; color: var(--ac); transform: rotate(-5deg); white-space: nowrap; }
+  .e1-lines { display: grid; gap: 3cqw; }
+  .e1-lines div { border-top: 1px solid currentColor; padding-top: 1.2cqw; display: grid; gap: .6cqw; }
+  .e1-lines span { font-size: 2.1cqw; opacity: .7; }
+  .e1-lines strong { font-size: 4.6cqw; line-height: 1.05; letter-spacing: -.03em; }
+  .e1-lines p { font-size: 2.7cqw; line-height: 1.25; max-width: 38ch; }
+  .e1-sk { display: flex; flex-wrap: wrap; gap: 1cqw; } .e1-sk i { font-style: normal; font-size: 2.6cqw; border: 1px solid currentColor; border-radius: 99px; padding: .4cqw 1.8cqw; }
+  .e1-q { font-size: 2.5cqw; line-height: 1.3; max-width: 44ch; opacity: .85; }
+  .e1-for { display: flex; justify-content: space-between; font-size: 2.1cqw; border-top: 1px solid currentColor; padding-top: 1.2cqw; }
+
+  /* Fashion: the word runs along the bottom edge, blue, bleeding. */
+  .e1--fashion { grid-template-rows: auto 1fr auto auto; gap: 2.5cqw; }
+  .e1--fashion .e1-word { grid-row: 4; font-size: 31.5cqw; color: var(--blue); margin: 0 -1cqw -3.5cqw; }
+  .e1--fashion .e1-sig { grid-row: 3; justify-self: end; margin-top: -9cqw; margin-right: 2cqw; position: relative; z-index: 2; color: var(--black); }
+  .e1--fashion .e1-lines { grid-row: 2; grid-template-columns: 1fr 1fr; align-self: start; }
+  .e1--fashion .e1-lines div:last-child { grid-column: 1 / -1; }
+  .e1--fashion .e1-q, .e1--fashion .e1-for { display: none; }
+  .e1--fashion .e1-sig { grid-row: 3; }
+
+  /* Culture: blue cover, the word stands up along the left edge, set in outline. */
+  .e1--culture { --bg: var(--blue); --ink: #fff; --ac: #fff; grid-template-columns: 24cqw 1fr; grid-template-rows: auto 1fr auto auto; column-gap: 3cqw; }
+  .e1--culture .e1-top { grid-column: 1 / -1; }
+  .e1--culture .e1-word { grid-column: 1; grid-row: 2 / 5; writing-mode: vertical-rl; transform: rotate(180deg); font-size: 29cqw; color: transparent; -webkit-text-stroke: .4cqw #fff; align-self: stretch; justify-self: start; margin-left: -1cqw; }
+  .e1--culture .e1-word span { transform: none; }
+  .e1--culture .e1-sig { grid-column: 2; grid-row: 2; align-self: start; font-size: 12cqw; }
+  .e1--culture .e1-lines { grid-column: 2; grid-row: 3; align-self: end; }
+  .e1--culture .e1-q { grid-column: 2; grid-row: 4; margin-top: 3cqw; } .e1--culture .e1-for { grid-column: 2; grid-row: 5; margin-top: 2cqw; }
+  .e1--culture { grid-template-rows: auto 1fr auto auto auto; }
+  .e1--culture .e1-word { grid-row: 2 / 6; }
+
+  /* Technology: black, the word is cut into a ledger. */
+  .e1--technology { --bg: var(--black); --ink: #fff; --ac: var(--blue); grid-template-rows: auto auto 1fr auto auto auto; gap: 2.5cqw; }
+  .e1--technology .e1-word { font-size: 14.6cqw; margin-left: -.6cqw; color: #fff; }
+  .e1--technology .e1-sig { color: #5d7bff; justify-self: end; font-size: 10cqw; }
+  .e1--technology .e1-lines { align-self: end; gap: 0; }
+  .e1--technology .e1-lines div { grid-template-columns: 16cqw 1fr; column-gap: 2cqw; padding: 1.6cqw 0; border-color: #ffffff55; }
+  .e1--technology .e1-lines span { grid-row: 1 / 3; color: #7f95ff; opacity: 1; padding-top: .6cqw; } .e1--technology .e1-lines strong { grid-column: 2; font-weight: 500; font-family: var(--font-mono); font-size: 3.7cqw; } .e1--technology .e1-lines p { grid-column: 2; opacity: .8; }
+  .e1--technology .e1-q { opacity: .6; }
+  .e1--technology .e1-for { border-color: #ffffff55; }
+
+  /* ───── 2 — The fold ───── */
+  .e2 { container-type: inline-size; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; width: 100%; max-width: 62rem; perspective: 1400px; position: relative; }
+  .pn { --w: 100cqw; aspect-ratio: 3 / 4; background: var(--white); border: 1px solid var(--black); margin: 0 -1px -1px 0; padding: 7%; display: grid; align-content: start; gap: .5em; font-size: clamp(.62rem, 1.35cqw + .3rem, .95rem); line-height: 1.25; position: relative; transition: transform 1s var(--ease) calc(var(--z) * 70ms), background .4s, box-shadow 1s; transform-origin: center; }
+  .pn p, .pn h3, .pn h4, .pn ul { margin: 0; } .pn ul { padding: 0; list-style: none; display: grid; gap: .3em; }
+  .pn .mono { font-size: .72em; color: var(--muted); } .pn .big { font-size: 1.35em; letter-spacing: -.02em; font-weight: 500; line-height: 1.2; } .pn .sm { opacity: .8; font-size: .9em; }
+  .pn h3 { font-weight: 800; font-size: 2.7em; letter-spacing: -.05em; line-height: .9; margin-top: .5em; } .pn h4 { font-weight: 800; font-size: 1.7em; letter-spacing: -.04em; line-height: 1; }
+  .pn b.script { color: var(--blue); font-size: 2.3em; transform: rotate(-5deg); display: block; margin-top: .3em; }
+  .pn em { color: var(--blue); font-style: normal; font-weight: 800; } .pn li { border-top: 1px solid var(--black); padding-top: .3em; font-weight: 600; }
+  .pn.empty { background: repeating-linear-gradient(135deg, transparent 0 .6em, color-mix(in srgb, var(--black) 6%, transparent) .6em 1.2em); place-content: center; text-align: center; } .pn.empty .mono { color: var(--blue); }
+  .pn:nth-child(1) { background: var(--blue); color: #fff; } .pn:nth-child(1) .mono, .pn:nth-child(1) b.script { color: #fff; } .pn:nth-child(1).empty { background: var(--blue); }
+  .pn:nth-child(1).empty .mono { color: #fff; }
+  .pn:nth-child(8) { background: var(--black); color: #fff; } .pn:nth-child(8) .mono { color: #9fb0ff; }
+  .pn.stamp { animation: stamp .7s var(--ease); } @keyframes stamp { 0% { transform: scale(1.06); box-shadow: inset 0 0 0 .5em var(--blue); } 100% { transform: none; box-shadow: none; } }
+  /* folded: all eight panels collapse onto one small booklet, each with a slightly different tilt */
+  .e2.folded .pn { transform: translate(calc((1.5 - var(--c)) * 100%), calc((.5 - var(--r)) * 100%)) scale(1.45) rotate(var(--rot)); box-shadow: 0 .6em 1.6em #0b0b0e26; z-index: calc(8 - var(--z)); transition-delay: calc((7 - var(--z)) * 55ms); }
+  .e2.folded { min-height: 0; }
+  @media (max-width: 640px) { .e2 { grid-template-columns: repeat(2, 1fr); } .pn { font-size: clamp(.62rem, 2.7cqw + .2rem, .9rem); } .e2.folded .pn { transform: translate(calc((.5 - var(--c) % 2) * 100%), calc((1.5 - (var(--r) * 2 + (var(--c) - var(--c) % 2) / 2)) * 100%)) scale(1.05) rotate(var(--rot)); } }
+
+  /* ───── 3 — Where would you start ───── */
+  .ed-seg.words { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+  .ed-seg.words button { position: relative; border-radius: 12px; padding: 1rem 1rem 1rem; font-size: 1.5rem; letter-spacing: -.04em; text-align: left; font-weight: 800; }
+  .ed-seg.words button[aria-pressed=true]::after { content: attr(data-n); position: absolute; top: .45rem; right: .7rem; font-family: var(--font-mono); font-size: .75rem; font-weight: 400; }
+  .e3 { container-type: inline-size; aspect-ratio: 4 / 5; background: var(--white); box-shadow: 0 0 0 1px var(--line); padding: 5cqw; display: grid; grid-template-rows: auto auto 1fr auto; gap: 3cqw; overflow: hidden; }
+  .e3 p { margin: 0; } .e3-top, .e3-foot { display: flex; justify-content: space-between; font-size: 2.1cqw; }
+  .e3-top span:first-child, .e3-foot span:first-child { color: var(--blue); }
+  .e3-head { margin: 0; font-weight: 800; letter-spacing: -.055em; line-height: .92; font-size: 10.5cqw; min-height: 2em; }
+  .e3-head em { font-family: var(--font-script); font-style: normal; font-weight: 400; color: var(--blue); font-size: 1.35em; line-height: .7; letter-spacing: 0; }
+  .e3-rows { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; min-height: 0; }
+  .e3-row { display: grid; grid-template-columns: 6cqw 1fr; column-gap: 2cqw; border-top: 1px solid var(--black); padding: 1.4cqw 0 2cqw; align-content: start; }
+  .e3-n { font-size: 2cqw; padding-top: 1.1cqw; color: var(--blue); }
+  .e3-w { margin: 0; font-weight: 800; letter-spacing: -.05em; line-height: .95; font-size: 6.4cqw; transition: font-size .6s var(--ease), color .4s; }
+  .e3-d { grid-column: 2; display: grid; gap: .6cqw; overflow: hidden; max-height: 0; opacity: 0; transition: max-height .7s var(--ease), opacity .5s; }
+  .e3-d strong { font-size: 3.4cqw; letter-spacing: -.02em; } .e3-d span { font-size: 1.9cqw; color: var(--muted); } .e3-d p { font-size: 2.5cqw; line-height: 1.3; max-width: 44ch; }
+  .e3-row[data-rank="-1"] { opacity: .35; } .e3-row[data-rank="-1"] .e3-w { color: transparent; -webkit-text-stroke: 1px var(--black); font-size: 5cqw; }
+  .e3-row[data-rank="0"] .e3-w { font-size: 17cqw; color: var(--blue); line-height: .85; } .e3-row[data-rank="0"] .e3-d { max-height: 30cqw; opacity: 1; }
+  .e3-row[data-rank="1"] .e3-w { font-size: 9cqw; } .e3-row[data-rank="1"] .e3-d { max-height: 20cqw; opacity: 1; } .e3-row[data-rank="1"] .e3-d p { display: none; }
+  .e3-row[data-rank="2"] .e3-w { font-size: 6.4cqw; } .e3-row[data-rank="2"] .e3-d { max-height: 8cqw; opacity: 1; } .e3-row[data-rank="2"] .e3-d p, .e3-row[data-rank="2"] .e3-d span, .e3-row[data-rank="3"] .e3-d p, .e3-row[data-rank="3"] .e3-d span { display: none; }
+  .e3-row[data-rank="3"] .e3-w { font-size: 4.6cqw; } .e3-row[data-rank="3"] .e3-d { max-height: 6cqw; opacity: 1; }
+  .e3-row[data-rank="2"] .e3-d strong, .e3-row[data-rank="3"] .e3-d strong { font-size: 2.6cqw; }
+
+  @media (prefers-reduced-motion: reduce) { .pn, .e1, .e1 > *, .e1-word span, .e3-w, .e3-d { transition: none !important; } .pn.stamp { animation: none; } }
+</style>

@@ -1,0 +1,94 @@
+---
+import Base from '../../layouts/Base.astro';
+import OutlinedName from '../../components/OutlinedName.astro';
+import Story from '../../components/Story.astro';
+import Work from '../../components/Work.astro';
+import Beyond from '../../components/Beyond.astro';
+import Closing from '../../components/Closing.astro';
+import About from '../../components/About.astro';
+import Edition from '../../components/Edition.astro';
+import { ui, langs, type Lang } from '../../data/ui';
+
+export function getStaticPaths() { return langs.map((lang) => ({ params: { lang } })); }
+const lang = Astro.params.lang as Lang;
+const t = ui[lang];
+---
+<Base title="Alice Giustivi" lang={lang}>
+  <section class="hero" id="hero" aria-label={t.statement.a + t.statement.accent + t.statement.b}>
+    <canvas aria-hidden="true"></canvas>
+
+    <div class="layer">
+      <p class="mono meta fade" style="--i:0">{t.meta}</p>
+      <div class="namewrap fade" style="--i:1"><OutlinedName /></div>
+      <div class="bottom">
+        <p class="statement fade" style="--i:2">{t.statement.a}<span class="script accent">{t.statement.accent}</span>{t.statement.b}</p>
+        <div class="fade" style="--i:3">
+          <button class="cta" type="button" data-index-toggle aria-controls="index">
+            <span class="script">{t.openIndex}</span>
+            <span class="mono small key">I</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <Story lang={lang} />
+  <Work lang={lang} />
+  <Beyond lang={lang} />
+  <Closing lang={lang} />
+  <Edition lang={lang} />
+  <About lang={lang} />
+</Base>
+
+<script>
+  import { initProximityName } from '../../scripts/outlined-name';
+  import { initAetherFlow } from '../../scripts/aether-flow';
+  import { initStory } from '../../scripts/story';
+  import { initWork } from '../../scripts/work';
+  import { initBeyond } from '../../scripts/beyond';
+  import { initClosing } from '../../scripts/closing';
+  import { initAbout } from '../../scripts/about';
+  import { initEdition } from '../../scripts/edition';
+  document.addEventListener('astro:page-load', () => {
+    const hero = document.getElementById('hero');
+    if (!hero) return;
+    initProximityName(hero);
+    initAetherFlow(hero);
+    const st = document.getElementById('story');
+    if (st) initStory(st);
+    const wk = document.getElementById('work');
+    if (wk) initWork(wk);
+    const by = document.getElementById('beyond');
+    if (by) initBeyond(by);
+    const cl = document.getElementById('closing');
+    if (cl) initClosing(cl);
+    const ab = document.getElementById('about');
+    if (ab) initAbout(ab);
+    const ed = document.getElementById('edition');
+    if (ed) initEdition(ed);
+  });
+</script>
+
+<style>
+  .hero { --name-ink: var(--black); position: relative; min-height: calc(100svh - 3.4rem); overflow: hidden; touch-action: pan-y; background: var(--white); }
+  canvas { position: absolute; inset: 0; display: block; }
+  .layer { position: relative; z-index: 2; min-height: calc(100svh - 3.4rem); display: grid; grid-template-rows: auto 1fr auto; padding: 1.4rem var(--gutter) 1.6rem; pointer-events: none; }
+  .layer > *, .bottom > * { pointer-events: auto; }
+  .meta { margin: 0; color: var(--muted); justify-self: start; }
+  .namewrap { align-self: center; }
+  .layer :global(h1.name) { font-size: clamp(3.4rem, 19.5vw, 21rem); text-align: left; }
+
+  .bottom { display: flex; justify-content: space-between; align-items: end; gap: 2rem; flex-wrap: wrap; }
+  .statement { margin: 0; max-width: 24ch; font-size: clamp(1.35rem, 1rem + 1.6vw, 2.3rem); line-height: 1.12; letter-spacing: -0.02em; font-weight: 500; }
+  .accent { color: var(--blue); font-size: 1.55em; line-height: .8; display: inline-block; letter-spacing: 0; margin: 0 .04em; vertical-align: -.06em; }
+  .cta { display: inline-flex; align-items: baseline; gap: .9rem; background: none; border: 0; border-bottom: 1px solid var(--blue); padding: .2rem 0; cursor: pointer; color: var(--blue); transition: padding .3s var(--ease), color .2s; }
+  .cta .script { font-size: clamp(2.2rem, 4vw, 3.2rem); }
+  .cta .key { border: 1px solid var(--blue); padding: .1rem .4rem; border-radius: 4px; }
+  .cta:hover { padding-right: .8rem; color: var(--black); }
+
+  /* staggered fade-up: delay = i × .2s + .5s */
+  .fade { opacity: 0; transform: translateY(20px); animation: fade-up .8s ease-in-out forwards; animation-delay: calc(var(--i) * .2s + .5s); }
+  @keyframes fade-up { to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .fade { animation: none; opacity: 1; transform: none; } }
+  @media (max-width: 640px) { .bottom { flex-direction: column; align-items: flex-start; gap: 1rem; } }
+</style>

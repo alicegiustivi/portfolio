@@ -1,0 +1,25 @@
+---
+import LabShell from '../../../components/LabShell.astro';
+import OutlinedName from '../../../components/OutlinedName.astro';
+---
+<LabShell n="01" title="The Living Canvas" note="Move to stir · press to plant a vortex · hold to raise the energy">
+  <div class="canvas-stage" id="stage01">
+    <canvas aria-hidden="true"></canvas>
+    <div class="lab-name"><OutlinedName /></div>
+    <p class="mono readout">Energy <span data-energy>000</span></p>
+  </div>
+</LabShell>
+
+<script>
+  import { initLivingCanvas } from '../../../scripts/lab/01-living-canvas';
+  document.addEventListener('astro:page-load', () => {
+    const s = document.getElementById('stage01');
+    if (s) initLivingCanvas(s);
+  });
+</script>
+
+<style>
+  .canvas-stage { position: absolute; inset: 0; touch-action: pan-y; cursor: crosshair; }
+  canvas { position: absolute; inset: 0; display: block; }
+  .readout { position: absolute; left: var(--gutter); bottom: 1rem; margin: 0; color: var(--muted); z-index: 6; }
+</style>

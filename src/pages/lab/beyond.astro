@@ -1,0 +1,166 @@
+---
+import Base from '../../layouts/Base.astro';
+
+/* Section 04 — Beyond the Projects. Three small prototypes of the same content.
+   Facts come only from context/other-experiences.md and context/personal-context.md. The Lodi internship is left out on purpose.
+   Skill ↔ experience links are a reading of those documents and need Alice's confirmation. */
+import { exps, groups, skills, label } from '../../data/experiences';
+const N = exps.length;
+const pad = (n: number) => String(n).padStart(2, '0');
+const protos = [
+  { key: 'a', name: 'A — The mastheads', sees: 'Each experience is a masthead with its own typographic personality. They slide over one another as you scroll; the last one is the skills index. Move the cursor over the stage and the margin note with the facts brightens.' },
+  { key: 'b', name: 'B — One changing word', sees: 'One sticky stage, one huge word that changes as you scroll. Facts build in around it and the skills that experience supports are lit in the index underneath. The last beat lights everything else, the skills that come from the projects and the studies.' },
+  { key: 'c', name: 'C — The running order', sees: 'A rundown of six lines. Scroll and each line opens into its context, then closes as the next takes over. The skills column on the right lights up for whichever line is open.' },
+];
+---
+<Base title="Lab — Beyond the Projects (prototypes)" lang="en">
+  <div class="wrap">
+    <p class="mono kicker">Lab · Section 04 · Beyond the Projects</p>
+    <h1>Three small prototypes</h1>
+    <p class="lead muted">Same content in each: HUGO BOSS, H-FARM Radio, Lumina, the school magazine, tutoring and hospitality, plus all twenty skills. Scroll through each stage. The Lodi internship is left out. Which skills are lit for which experience is my reading of your documents, so please check it.</p>
+  </div>
+
+  {protos.map((pr) => (
+    <section class="wrap sec">
+      <h2 class="ph">{pr.name}</h2>
+      <p class="pd">{pr.sees}</p>
+      <div class="trk" data-scene={pr.key}>
+        <div class={`st s-${pr.key}`} data-n={N}>
+          {pr.key === 'a' && (
+            <div class="a">
+              {exps.map((e, i) => (
+                <section class={`am m${i}`} style={`--z:${i + 1}`} data-s={e.skills.join('|')}>
+                  <p class="mono am-org">{e.org}</p>
+                  <p class="mono am-per">{e.period}</p>
+                  <h3 class="am-t">{e.word}</h3>
+                  <p class="am-role"><span class="script">{e.role}</span></p>
+                  <ul class="am-f">{e.facts.map((f) => <li>{f}</li>)}</ul>
+                  <p class="mono am-sk">{e.skills.join(' · ')}</p>
+                  <p class="mono am-n">{pad(i + 1)} / {pad(N)}</p>
+                </section>
+              ))}
+              <section class="am mz" style={`--z:${N + 1}`}>
+                <p class="mono am-org">Everything I can do</p>
+                <h3 class="am-t">Skills</h3>
+                <ul class="am-all">{skills.map((s) => <li>{label(s)}</li>)}</ul>
+              </section>
+            </div>
+          )}
+          {pr.key === 'b' && (
+            <div class="b">
+              <p class="mono st-lab">Beyond the projects</p>
+              {exps.map((e, i) => (
+                <div class="bx" data-s={e.skills.join('|')}>
+                  <span class="bw-w">{e.word}</span>
+                  <div class="bx-i">
+                    <p class="mono bx-o">{e.org} · {e.period}</p>
+                    <p class="bx-r">{e.role}</p>
+                    <ul class="bx-f">{e.facts.map((f) => <li>{f}</li>)}</ul>
+                  </div>
+                  <p class="bx-sk">{e.skills.map((s, k) => <span class="script" style={`--k:${k}`}>{s}</span>)}</p>
+                </div>
+              ))}
+              <div class="bx bz" data-all="1">
+                <span class="bw-w">Skills</span>
+                <div class="bx-i">
+                  <p class="mono bx-o">From the projects and the studies</p>
+                  <p class="bx-r">Everything else.</p>
+                  <ul class="bx-f"><li>Product and digital work: product thinking, UX/UI design, digital project planning, AI-assisted development.</li><li>Tools: Claude, ChatGPT, Claude Code, Claude Design, Notion, Canva, Figma.</li><li>Languages: Italian, English, Spanish, German, French.</li></ul>
+                </div>
+              </div>
+              <ul class="b-sk">{skills.map((s) => <li data-k={s[0]}>{s[0]}</li>)}</ul>
+              <p class="mono b-n">01 / {pad(N + 1)}</p>
+            </div>
+          )}
+          {pr.key === 'c' && (
+            <div class="c">
+              <p class="mono st-lab">Running order</p>
+              <ol class="c-list">
+                {exps.map((e, i) => (
+                  <li class="cr" data-s={e.skills.join('|')}>
+                    <div class="cr-h"><span class="mono cr-n">{pad(i + 1)}</span><h3 class="cr-t">{e.word}</h3><span class="mono cr-p">{e.period}</span></div>
+                    <div class="cr-b"><div class="cr-bi">
+                      <p class="mono cr-o">{e.org}</p>
+                      <p class="cr-r">{e.role}</p>
+                      <ul class="cr-f">{e.facts.map((f) => <li>{f}</li>)}</ul>
+                    </div></div>
+                  </li>
+                ))}
+              </ol>
+              <div class="c-sk">
+                {groups.map((g) => (
+                  <div class="cg"><p class="mono cg-n">{g.name}</p><ul>{g.items.map((s) => <li data-k={s[0]}>{label(s)}</li>)}</ul></div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  ))}
+</Base>
+
+<script>
+  import { initBeyond } from '../../scripts/lab/beyond';
+  document.addEventListener('astro:page-load', () => initBeyond());
+</script>
+
+<style is:global>
+  :root { --nav: 3.4rem; }
+  .wrap { padding: clamp(2rem, 6vw, 4rem) var(--gutter) 1.2rem; max-width: 96rem; margin: 0 auto; }
+  .wrap .kicker { color: var(--blue); margin: 0 0 .6rem; }
+  .wrap h1 { font-size: var(--step-4); line-height: .9; letter-spacing: -.04em; margin: 0 0 1rem; font-weight: 800; }
+  .lead { max-width: 60ch; }
+  .sec { border-top: 1px solid var(--black); padding-top: 1rem; }
+  .ph { margin: 0 0 .4rem; font-size: var(--step-2); letter-spacing: -.03em; line-height: 1; }
+  .pd { margin: 0 0 1rem; max-width: 70ch; color: var(--muted); }
+  .trk { height: 380svh; position: relative; margin-bottom: 4rem; }
+  .st { position: sticky; top: var(--nav); height: calc(100svh - var(--nav) - 1rem); overflow: hidden; container-type: size; background: var(--white); border: 1px solid var(--black); isolation: isolate; --p: 0; }
+  .st .mono { font-size: .72rem; letter-spacing: .02em; }
+  .st > div { position: absolute; inset: 0; }
+  .st-lab { position: absolute; left: 1.2rem; top: 1rem; margin: 0; z-index: 5; color: var(--muted); }
+
+  /* ───────── A — the mastheads ───────── */
+  .am { position: absolute; inset: 0; padding: 4cqh 4cqw; transform: translateY(calc((1 - var(--e, 1)) * 102%)) translateY(calc(var(--u, 0) * -5%)) scale(calc(1 - var(--u, 0) * .035)); transform-origin: 50% 0; z-index: var(--z); filter: brightness(calc(1 - var(--u, 0) * .25)); overflow: hidden; border-top: 1px solid var(--black); }
+  .am-t { position: absolute; left: 3cqw; bottom: 8cqh; margin: 0; font-family: var(--font-name); font-weight: 800; font-size: min(24cqw, 52cqh); line-height: .8; letter-spacing: -.06em; }
+  .am-org { position: absolute; left: 4cqw; top: 1.4rem; margin: 0; } .am-per { position: absolute; right: 4cqw; top: 1.4rem; margin: 0; } .am-n { position: absolute; right: 4cqw; bottom: 1.2rem; margin: 0; }
+  .am-role { position: absolute; left: 4cqw; top: 26cqh; margin: 0; font-size: min(5.5cqw, 9cqh); } .am-role .script { line-height: .9; }
+  .am-f { position: absolute; right: 4cqw; top: 22cqh; width: min(30cqw, 26rem); margin: 0; padding: 0; list-style: none; display: grid; gap: .7rem; font-size: clamp(.82rem, 1.5cqw, 1rem); line-height: 1.3; opacity: calc(.12 + var(--in, 0) * .88); transition: opacity .35s; }
+  .am-f li { border-top: 1px solid currentColor; padding-top: .4rem; }
+  .am-sk { position: absolute; left: 4cqw; bottom: 1.2rem; margin: 0; }
+  .m0 { background: var(--blue); color: var(--white); } .m0 .am-t { color: transparent; -webkit-text-stroke: 2px var(--white); }
+  .m1 { background: var(--black); color: var(--white); } .m1 .am-t { color: var(--white); } .m1 .am-role { color: var(--blue); filter: brightness(1.7); }
+  .m2 { background: var(--white); color: var(--black); } .m2 .am-t { color: transparent; -webkit-text-stroke: 2px var(--black); letter-spacing: -.08em; } .m2 .am-role { color: var(--blue); }
+  .m3 { background: #eceae3; color: var(--black); } .m3 .am-t { color: var(--black); font-size: min(21cqw, 46cqh); } .m3 .am-role { color: var(--blue); }
+  .m4 { background: var(--blue); color: var(--white); } .m4 .am-t { color: var(--white); }
+  .m5 { background: var(--white); color: var(--black); } .m5 .am-t { color: var(--blue); }
+  .mz { background: var(--black); color: var(--white); } .mz .am-t { left: 3cqw; bottom: auto; top: 12cqh; font-size: min(14cqw, 28cqh); color: transparent; -webkit-text-stroke: 1.5px var(--white); }
+  .am-all { position: absolute; left: 4cqw; right: 4cqw; bottom: 6cqh; margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: .5rem .9rem; font-size: clamp(1rem, 2.6cqw, 1.9rem); font-weight: 600; letter-spacing: -.02em; }
+  .am-all li { border: 1px solid var(--white); padding: .1em .55em; border-radius: 999px; }
+
+  /* ───────── B — one changing word ───────── */
+  .bx { position: absolute; inset: 0; opacity: var(--o, 0); pointer-events: none; }
+  .bw-w { position: absolute; left: 3cqw; top: 14cqh; font-family: var(--font-name); font-weight: 800; font-size: min(22cqw, 42cqh); line-height: .85; letter-spacing: -.065em; color: transparent; -webkit-text-stroke: 2px var(--black); transform: translateY(calc(var(--s, 0) * -14cqh)); white-space: nowrap; }
+  .bx-i { position: absolute; right: 4cqw; bottom: 12cqh; width: min(40cqw, 34rem); transform: translateY(calc(var(--s, 0) * -7cqh)); }
+  .bx-o { margin: 0 0 .5rem; color: var(--blue); } .bx-r { margin: 0 0 .9rem; font-size: clamp(1.2rem, 2.4cqw, 2rem); letter-spacing: -.025em; font-weight: 600; line-height: 1.1; }
+  .bx-f { margin: 0; padding: 0; list-style: none; display: grid; gap: .6rem; font-size: clamp(.8rem, 1.35cqw, .98rem); line-height: 1.3; } .bx-f li { border-top: 1px solid var(--black); padding-top: .4rem; }
+  .bx-sk { position: absolute; left: 4cqw; top: calc(14cqh + min(22cqw, 42cqh) * .95); margin: 0; display: flex; gap: 1.4rem; flex-wrap: wrap; transform: translateY(calc(var(--s, 0) * -10cqh)); }
+  .bx-sk .script { color: var(--blue); font-size: clamp(1.6rem, 3.4cqw, 2.8rem); transform: rotate(calc(-3deg + var(--k) * 3deg)); display: inline-block; }
+  .b-sk { position: absolute; left: 4cqw; right: 4cqw; bottom: 1rem; margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: .3rem .8rem; font: 500 .68rem/1 var(--font-mono); text-transform: uppercase; letter-spacing: .03em; color: color-mix(in srgb, var(--black) 30%, var(--white)); z-index: 3; }
+  .b-sk li { transition: color .3s; } .b-sk li.on { color: var(--blue); }
+  .b-n { position: absolute; right: 4cqw; top: 1rem; margin: 0; z-index: 5; color: var(--muted); }
+
+  /* ───────── C — the running order ───────── */
+  .c-list { position: absolute; left: 3cqw; top: 3.2rem; bottom: 1.2rem; width: 62cqw; margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; }
+  .cr { flex: calc(.34 + var(--o, 0) * 3.4) 1 0; min-height: 0; overflow: hidden; border-top: 1px solid var(--black); display: flex; flex-direction: column; }
+  .cr-h { display: flex; align-items: baseline; gap: 1.2rem; padding-top: .35rem; flex: none; }
+  .cr-n { color: var(--blue); width: 1.6rem; } .cr-p { margin-left: auto; color: var(--muted); }
+  .cr-t { margin: 0; font-family: var(--font-name); font-weight: 800; letter-spacing: -.05em; line-height: .95; font-size: calc(clamp(1.5rem, 3.6cqh, 2.6rem) + var(--o, 0) * min(7cqw, 12cqh)); color: color-mix(in srgb, var(--blue) calc(var(--o, 0) * 100%), var(--black)); }
+  .cr-b { min-height: 0; opacity: calc((var(--o, 0) - .35) * 1.8); } .cr-bi { padding: .5rem 0 0 2.8rem; display: grid; gap: .5rem; }
+  .cr-o { margin: 0; color: var(--muted); } .cr-r { margin: 0; font-size: clamp(1.1rem, 2cqw, 1.6rem); font-weight: 600; letter-spacing: -.02em; }
+  .cr-f { margin: 0; padding: 0; list-style: none; display: grid; gap: .45rem; font-size: clamp(.8rem, 1.25cqw, .95rem); line-height: 1.3; max-width: 52ch; }
+  .c-sk { position: absolute; right: 3cqw; top: 3.2rem; bottom: 1.2rem; width: 28cqw; display: flex; flex-direction: column; justify-content: space-between; gap: .6rem; }
+  .cg-n { margin: 0 0 .3rem; color: var(--muted); } .cg ul { margin: 0; padding: 0; list-style: none; display: grid; gap: .15rem; }
+  .cg li { font-size: clamp(.8rem, 1.4cqw, 1.05rem); font-weight: 600; letter-spacing: -.01em; color: color-mix(in srgb, var(--black) 26%, var(--white)); transition: color .3s, transform .3s; } .cg li.on { color: var(--blue); transform: translateX(.5rem); }
+  @media (max-width: 800px) { .c-list { width: 94cqw; bottom: 34cqh; } .c-sk { top: auto; height: 30cqh; width: 94cqw; flex-direction: row; flex-wrap: wrap; } .bx-i { width: 70cqw; bottom: 18cqh; } .am-f { top: 36cqh; width: 52cqw; } }
+</style>

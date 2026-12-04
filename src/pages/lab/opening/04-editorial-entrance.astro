@@ -1,0 +1,97 @@
+---
+import LabShell from '../../../components/LabShell.astro';
+import OutlinedName from '../../../components/OutlinedName.astro';
+import { projects } from '../../../data/projects';
+import { art } from '../../../scripts/lab/art';
+const cover = art('split', 4), cover2 = art('halftone', 2);
+---
+<LabShell n="04" title="The Editorial Entrance" note="Peel the corner to turn the page · or press the button">
+  <div class="mag" id="stage04">
+    <!-- the page beneath: contents -->
+    <section class="toc" data-toc aria-label="Contents" aria-hidden="true" inert>
+      <p class="mono kick">Contents</p>
+      <ol>
+        {projects.map((p) => (
+          <li><a href={`/en/${p.slug}/`}><span class="mono num">{p.num}</span><span class="ttl">{p.title}</span><span class="mono field">{p.field.en.split(' · ')[0]}</span></a></li>
+        ))}
+      </ol>
+      <button class="index-btn" type="button" data-index-toggle aria-controls="index"><span>Open the Index</span><span class="mono key">I</span></button>
+    </section>
+
+    <!-- the cover -->
+    <div class="cover" data-cover>
+      <div class="rules" data-depth="0.15"></div>
+      <div class="img big" data-depth="0.5" set:html={cover} />
+      <div class="img small" data-depth="0.9" set:html={cover2} />
+      <div class="mast mono" data-depth="0.2"><span>Alice Giustivi</span><span>Issue N° 01</span><span>November 2026</span></div>
+      <div class="lab-name name-pos" data-depth="0.3"><OutlinedName /></div>
+      <ul class="inside mono" data-depth="0.7">
+        <li class="head">Inside</li>
+        {projects.map((p) => <li><b>{p.num}</b> {p.title}</li>)}
+      </ul>
+      <p class="vertical mono" data-depth="0.4">A personal publication on how things connect</p>
+      <p class="kicker script" data-depth="1.1">curious</p>
+    </div>
+
+    <svg class="flap-svg" aria-hidden="true">
+      <defs>
+        <linearGradient id="paper" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#eeeeea"/><stop offset="1" stop-color="#fafaf8"/></linearGradient>
+        <filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="-6" dy="-6" stdDeviation="9" flood-color="#0b0b0e" flood-opacity=".28"/></filter>
+      </defs>
+      <polygon data-flap fill="url(#paper)" stroke="#0b0b0e" stroke-opacity=".25" filter="url(#sh)" />
+      <line data-fold stroke="#0b0b0e" stroke-opacity=".0" />
+    </svg>
+    <button class="handle" data-handle type="button" aria-label="Peel the page corner. Press Enter to turn the page."></button>
+    <button class="mono turn" data-turn type="button">Turn the page →</button>
+  </div>
+</LabShell>
+
+<script>
+  import { initCover } from '../../../scripts/lab/04-editorial-entrance';
+  document.addEventListener('astro:page-load', () => {
+    const s = document.getElementById('stage04');
+    if (s) initCover(s);
+  });
+</script>
+
+<style>
+  .mag { position: absolute; inset: 0; background: var(--white); touch-action: pan-y; }
+  /* contents page */
+  .toc { position: absolute; inset: 0; padding: clamp(1.5rem, 4vw, 3.5rem) var(--gutter); display: grid; align-content: center; gap: 1.5rem; background: var(--white); }
+  .toc .kick { color: var(--blue); margin: 0; }
+  .toc ol { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--black); }
+  .toc li { border-bottom: 1px solid var(--line); }
+  .toc a { display: grid; grid-template-columns: 4rem 1fr auto; gap: 1rem; align-items: baseline; padding: .9rem 0; text-decoration: none; transition: padding .3s var(--ease), color .2s; }
+  .toc a:hover { color: var(--blue); padding-left: .8rem; }
+  .toc .num { color: var(--muted); }
+  .toc .ttl { font-size: clamp(2rem, 1rem + 5vw, 5.5rem); font-weight: 800; letter-spacing: -0.04em; line-height: .95; }
+  .toc .field { color: var(--muted); text-align: right; }
+  .index-btn { justify-self: start; display: inline-flex; gap: .9rem; align-items: center; background: var(--blue); color: var(--white); border: 0; border-radius: 999px; padding: .8rem 1.4rem; cursor: pointer; font-weight: 600; transition: background .25s; }
+  .index-btn:hover { background: var(--black); }
+  .index-btn .key { border: 1px solid currentColor; border-radius: 4px; padding: .05rem .4rem; }
+
+  /* cover */
+  .cover { position: absolute; inset: 0; background: var(--white); overflow: hidden; }
+  .cover > :global(*) { will-change: translate; }
+  .rules { position: absolute; inset: 1.2rem var(--gutter); border-top: 1px solid var(--black); border-bottom: 1px solid var(--black); pointer-events: none; }
+  .img { position: absolute; overflow: hidden; }
+  .img :global(svg) { display: block; width: 100%; height: 100%; }
+  .img.big { right: 7%; top: 12%; width: min(34vw, 30rem); aspect-ratio: 100/130; }
+  .img.small { left: 9%; bottom: 14%; width: min(16vw, 13rem); aspect-ratio: 100/130; }
+  .mast { position: absolute; left: var(--gutter); right: var(--gutter); top: 1.5rem; display: flex; justify-content: space-between; padding-top: .55rem; }
+  .name-pos :global(h1.name) { font-size: clamp(2.8rem, 15.5vw, 16rem); mix-blend-mode: multiply; }
+  .inside { position: absolute; right: var(--gutter); bottom: 2.2rem; margin: 0; padding: 0; list-style: none; display: grid; gap: .25rem; text-align: right; }
+  .inside .head { color: var(--blue); }
+  .inside b { color: var(--blue); font-weight: 500; }
+  .vertical { position: absolute; left: calc(var(--gutter) - .2rem); top: 20%; margin: 0; writing-mode: vertical-rl; transform: rotate(180deg); color: var(--muted); }
+  .kicker { position: absolute; left: 7%; top: 14%; margin: 0; color: var(--blue); font-size: clamp(3rem, 2rem + 5vw, 7rem); transform: rotate(-6deg); mix-blend-mode: multiply; }
+
+  /* peel */
+  .flap-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 8; overflow: visible; }
+  .handle { position: absolute; right: 0; bottom: 0; width: 110px; height: 110px; z-index: 9; background: none; border: 0; cursor: grab; touch-action: none; }
+  .peeling .handle { cursor: grabbing; }
+  .handle:focus-visible { outline: 2px solid var(--blue); outline-offset: -6px; }
+  .turn { position: absolute; left: var(--gutter); bottom: 1rem; z-index: 10; background: var(--white); border: 1px solid var(--black); border-radius: 999px; padding: .35rem .9rem; cursor: pointer; }
+  .turn:hover { background: var(--blue); color: var(--white); border-color: var(--blue); }
+  @media (max-width: 760px) { .toc a { grid-template-columns: 2.4rem 1fr; } .toc .field { display: none; } .img.big { width: 46vw; top: 14%; } .img.small { width: 26vw; } .inside { font-size: .62rem; bottom: 4.6rem; } }
+</style>

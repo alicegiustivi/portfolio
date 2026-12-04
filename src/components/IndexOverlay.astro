@@ -1,0 +1,98 @@
+---
+import { ui, type Lang } from '../data/ui';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = ui[lang];
+---
+<!-- Persisted across page transitions. Content is (re)rendered by src/scripts/index-nav.ts from src/data/*, in the current language. -->
+<div id="index" class="index" role="dialog" aria-modal="true" aria-label={t.index} aria-hidden="true" tabindex="-1" inert transition:persist="site-index">
+  <div class="index-inner">
+    <aside class="index-list" aria-label={t.indexTitle}>
+      <p class="mono small" data-title>{t.indexTitle}</p>
+      <div data-list></div>
+      <p class="mono small draft" data-draft>{t.draft}</p>
+    </aside>
+    <div class="index-stage">
+      <svg id="graph" role="group" aria-label={t.graphLabel}></svg>
+      <p class="mono small hint" data-hint>{t.hint}</p>
+      <div class="panel" data-panel aria-live="polite"></div>
+    </div>
+  </div>
+</div>
+
+<style is:global>
+  .index { position: fixed; inset: 0; z-index: 20; background: var(--white); padding-top: 3.4rem; visibility: hidden; clip-path: circle(0 at calc(100% - 3.6rem) 1.7rem); transition: clip-path .75s var(--ease), visibility 0s linear .75s; }
+  .index.open { visibility: visible; clip-path: circle(160% at calc(100% - 3.6rem) 1.7rem); transition: clip-path .85s var(--ease), visibility 0s; }
+  html.index-open { overflow: hidden; }
+  .index:focus { outline: none; }
+  .index::before { content: ''; position: absolute; inset: 3.4rem 0 0 0; background: radial-gradient(circle at 1px 1px, var(--line) 1px, transparent 0) 0 0 / 30px 30px; opacity: .6; pointer-events: none; }
+  .index-inner { position: relative; height: 100%; display: grid; grid-template-columns: minmax(15rem, 21rem) 1fr; }
+  .index-list { padding: 1.4rem var(--gutter) 2rem; overflow-y: auto; border-right: 1px solid var(--line); background: color-mix(in srgb, var(--white) 92%, transparent); }
+  .index-list h3 { margin: 1.3rem 0 .3rem; font-weight: 500; }
+  .index-list ul { list-style: none; margin: 0; padding: 0; }
+  .index-list li { border-top: 1px solid var(--line); }
+  .index-list .item { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; width: 100%; text-align: left; background: none; border: 0; padding: .4rem 0; cursor: pointer; text-decoration: none; transition: color .2s, padding .3s var(--ease); font-size: .95rem; }
+  .index-list .item:hover, .index-list .item.hl { color: var(--blue); padding-left: .4rem; }
+  .index-list .item.on { color: var(--blue); }
+  .index-list .item .n { color: var(--muted); }
+  .index-list .draft { margin-top: 2rem; color: var(--muted); }
+  .index .small { font-size: .7rem; color: var(--muted); }
+
+  .index-stage { position: relative; min-height: 0; display: flex; }
+  #graph { width: 100%; height: 100%; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .index .hint { position: absolute; left: 1.4rem; top: 1.2rem; max-width: 28ch; }
+
+  #graph .edge { fill: none; stroke: var(--black); stroke-opacity: .09; stroke-width: 1; stroke-linecap: round; transition: stroke .35s, stroke-opacity .35s, stroke-width .35s; vector-effect: non-scaling-stroke; }
+  #graph .edge.on { stroke: var(--blue); stroke-opacity: .95; stroke-width: 1.6; }
+  /* once something is selected, everything else recedes almost completely */
+  #graph:has(.edge.on) .edge:not(.on) { stroke-opacity: .035; }
+  #graph .node { cursor: grab; outline: none; transition: opacity .3s; }
+  #graph .node.dragging { cursor: grabbing; }
+  #graph .node.dim { opacity: .16; }
+  #graph .hit { fill: transparent; stroke: transparent; }
+  #graph .node:focus-visible .hit { stroke: var(--blue); stroke-width: 2; stroke-dasharray: 3 4; }
+  #graph .p-dot { fill: var(--black); transition: fill .3s, r .3s; }
+  #graph .e-dot { fill: var(--white); stroke: var(--black); stroke-width: 1.6; transition: stroke .3s; }
+  #graph .i-dot { fill: var(--blue); }
+  #graph .node.active .p-dot, #graph .node.hl .p-dot { fill: var(--blue); }
+  #graph .node.active .e-dot, #graph .node.hl .e-dot { stroke: var(--blue); stroke-width: 3; }
+  #graph .lbl { font-family: var(--font-mono); letter-spacing: .05em; text-transform: uppercase; fill: var(--black); pointer-events: none; }
+  #graph .lbl-i { font-family: var(--font-script); letter-spacing: 0; text-transform: none; fill: var(--blue); }
+
+  .panel { position: absolute; left: 1.4rem; bottom: 1.4rem; max-width: 24rem; background: var(--white); border: 1px solid var(--black); padding: 1rem 1.1rem 1.1rem; display: none; gap: .5rem; }
+  .panel.top { bottom: auto; top: 1.4rem; }
+  .panel.right { left: auto; right: 1.4rem; }
+  .index.has-selection .hint { display: none; }
+  .panel.show { display: grid; animation: panel-in .45s var(--ease); }
+  @keyframes panel-in { from { opacity: 0; transform: translateY(10px); } }
+  .panel .k { color: var(--blue); }
+  .panel h4 { margin: 0; font-size: 1.7rem; line-height: 1.05; letter-spacing: -0.02em; font-weight: 700; }
+  .panel p { margin: 0; color: var(--muted); font-size: .95rem; line-height: 1.35; }
+  .panel .chips { display: flex; flex-wrap: wrap; gap: .35rem; }
+  .panel .chip { border: 1px solid var(--line); background: none; border-radius: 999px; padding: .2rem .65rem; cursor: pointer; font-size: .85rem; }
+  .panel .chip:hover { border-color: var(--blue); color: var(--blue); }
+  .panel .go { justify-self: start; text-decoration: none; background: var(--blue); color: var(--white); padding: .5rem 1rem; border-radius: 999px; }
+  .panel .go:hover { background: var(--black); }
+
+  /* tall layout: make room for the panel rather than covering the map */
+  .index-stage { transition: padding .5s var(--ease); box-sizing: border-box; }
+  .index.panel-bottom .index-stage { padding-bottom: 8.6rem; }
+  .index.panel-top .index-stage { padding-top: 8.6rem; }
+  @media (max-width: 760px) {
+    .panel { padding: .75rem .9rem .85rem; gap: .3rem; }
+    .panel h4 { font-size: 1.35rem; }
+    .panel p { font-size: .85rem; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .panel .chips { flex-wrap: nowrap; overflow-x: auto; padding-bottom: .15rem; scrollbar-width: none; }
+    .panel .chip { white-space: nowrap; flex: none; }
+    .panel .go { padding: .35rem .8rem; }
+    .panel .mono.small:not(.k) { display: none; }
+  }
+  @media (max-width: 760px) {
+    .index-inner { grid-template-columns: 1fr; }
+    /* keep the list reachable for assistive tech, but out of sight */
+    .index-list { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); padding: 0; border: 0; }
+    .panel { left: .8rem; right: .8rem; bottom: .8rem; max-width: none; }
+    .index .hint { left: .9rem; right: .9rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { .index, .index.open { transition: none; } }
+</style>

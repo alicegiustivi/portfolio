@@ -1,0 +1,426 @@
+---
+import Base from '../../layouts/Base.astro';
+
+/* Specimen round 2 — twelve scroll-driven concepts (three per project).
+   No widgets: every piece is a composition that builds as you scroll; the pointer only adds detail.
+   Figures, tags and labels are demo values. Nothing is a screenshot. */
+const seeded = (s: number) => () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
+const f1 = (n: number) => n.toFixed(1);
+const eur = (n: number) => n.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+
+/* — Vault — */
+const ledger: [string, number][] = [['Income', 2400], ['Rent', -780], ['Groceries', -64.2], ['Transport', -38], ['Income', 120], ['Subscriptions', -95.5], ['Utilities', -210], ['Groceries', -52.8], ['Income', 300], ['Eating out', -41.3], ['Savings goal', -130], ['Groceries', -27.9]];
+const wk = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+const cells = Array.from({ length: 35 }, (_, i) => i - 2); // month starts on a Wednesday
+
+/* — Garden — */
+function blob(cx: number, cy: number, r: number, seed: number, k = 3) {
+  const rnd = seeded(seed), n = 16, a1 = rnd() * 6, a2 = rnd() * 6;
+  const P = Array.from({ length: n }, (_, i) => { const a = (i / n) * Math.PI * 2, rr = r * (1 + 0.2 * Math.sin(k * a + a1) + 0.09 * Math.sin((k + 2) * a + a2)); return [cx + Math.cos(a) * rr, cy + Math.sin(a) * rr * 0.92]; });
+  let d = `M ${f1(P[0][0])} ${f1(P[0][1])}`;
+  for (let i = 0; i < n; i++) { const p0 = P[(i - 1 + n) % n], p1 = P[i], p2 = P[(i + 1) % n], p3 = P[(i + 2) % n]; d += ` C ${f1(p1[0] + (p2[0] - p0[0]) / 6)} ${f1(p1[1] + (p2[1] - p0[1]) / 6)}, ${f1(p2[0] - (p3[0] - p1[0]) / 6)} ${f1(p2[1] - (p3[1] - p1[1]) / 6)}, ${f1(p2[0])} ${f1(p2[1])}`; }
+  return d + ' Z';
+}
+const spec = [
+  { t: 'Source', n: 14, x: 190, y: 180, r: 100, k: 'sk', s: 3 }, { t: 'Concept', n: 12, x: 470, y: 270, r: 155, k: 'sb', s: 8 },
+  { t: 'Thought', n: 9, x: 770, y: 150, r: 90, k: 'ok', s: 5 }, { t: 'Person', n: 6, x: 850, y: 365, r: 108, k: 'ht', s: 12 },
+  { t: 'Quote', n: 8, x: 290, y: 400, r: 78, k: 'dt', s: 7 }, { t: 'Definition', n: 5, x: 650, y: 415, r: 62, k: 'ob', s: 2 },
+].map((o, i) => ({ ...o, i, d: blob(o.x, o.y, o.r, o.s * 7 + 1, 3 + (i % 3)) }));
+const stems = [[0, 1], [1, 2], [1, 3], [1, 4], [3, 5], [4, 5], [2, 3]].map(([a, b]) => { const A = spec[a], B = spec[b]; return `M ${A.x} ${A.y} Q ${(A.x + B.x) / 2 + (b - a) * 14} ${(A.y + B.y) / 2 - 40}, ${B.x} ${B.y}`; });
+const words = ['attention', 'memory', 'fashion', 'archive', 'taste', 'ritual', 'markets', 'craft', 'identity', 'language', 'cities', 'money', 'habit', 'myth', 'pattern', 'power', 'rhythm', 'scarcity', 'signal', 'status', 'texture', 'trust', 'uniform', 'value', 'voice', 'waste', 'gift', 'labour', 'luxury', 'mirror', 'narrative', 'norms', 'objects', 'play', 'privacy', 'repair', 'scale', 'season', 'silence', 'time'];
+const rg = seeded(41);
+const tags = words.map((w) => ({ w, c: 2 + Math.floor(rg() * rg() * 22) + (rg() < 0.1 ? 8 : 0), g: Math.floor(rg() * 3) }));
+
+/* — Loom — */
+const bars = (n: number, seed: number) => { const r = seeded(seed); return Array.from({ length: n }, (_, i) => (i % 7 === 6 ? 46 : 78 + Math.floor(r() * 22))); };
+const pageBars = [bars(24, 3), bars(24, 9), bars(24, 17)];
+const CH = 12, rl = seeded(13);
+const chapters = Array.from({ length: CH }, (_, i) => i);
+const kinds = ['char', 'place', 'note'], kindName: Record<string, string> = { char: 'Character', place: 'Place', note: 'Research' };
+const marks = chapters.flatMap((c) => Array.from({ length: 2 + Math.floor(rl() * 3) }, () => { const k = kinds[Math.floor(rl() * 3)]; return { c, x: 3 + rl() * 44, y: (rl() < 0.5 ? -1 : 1) * (6 + rl() * 20), k }; }));
+const ribbonBars = Array.from({ length: 30 }, (_, i) => ({ n: i + 1, h: 40 + ((i * 37) % 31) }));
+
+/* — Glow — */
+const services = [['01', 'Mani'], ['02', 'Piedi'], ['03', 'Laminazione'], ['04', 'Epilazione Donna']];
+const contours = Array.from({ length: 15 }, (_, i) => ({ rx: 170 - i * 10.5, ry: 235 - i * 14.5, b: i % 7 === 0 }));
+const lashes = Array.from({ length: 41 }, (_, i) => { const a = (-62 + (i / 40) * 124) * Math.PI / 180, L = 250 + Math.cos(a * 2.2) * 70 + (i % 3) * 14; return { d: `M 200 470 Q ${200 + Math.sin(a) * L * 0.35} ${470 - Math.cos(a) * L * 0.72}, ${200 + Math.sin(a) * L * 0.95 + Math.sin(a) * 40} ${470 - Math.cos(a) * L}`, b: i % 10 === 0 }; });
+const hair = Array.from({ length: 44 }, (_, i) => { const y = 40 + i * 10.4; let d = `M 20 ${y}`; for (let x = 20; x <= 380; x += 10) { d += ` L ${x} ${y + Math.exp(-Math.pow((x - 230) / 55, 2)) * Math.sin(i * 0.55) * 22}`; } return { d, b: i % 11 === 0 }; });
+const rt = seeded(29);
+const tiles = Array.from({ length: 9 }, (_, i) => ({ c: i % 3, r: Math.floor(i / 3), z0: 420 + Math.floor(rt() * 380), x0: Math.floor(rt() * 100), y0: Math.floor(rt() * 100), dx: Math.floor((rt() - 0.5) * 120), dy: Math.floor((rt() - 0.5) * 80), rot: Math.floor((rt() - 0.5) * 16), sp: (i % 3 === 1 ? -1 : 1) * (0.7 + (i % 3) * 0.5) }));
+
+const projects = [
+  { id: 'vault', n: '01', title: 'The Vault', saw: 'Personal finance, local first. An enormous net-worth figure with grey decimals, thin bars, a ring gauge with a warning tick at 80%, a calendar where everything is expected until you record it, and a rule that nothing is ever estimated.',
+    alts: [
+      { key: 'v1', name: 'A — The running balance', concept: 'The page is a ledger and the balance is a tide. A huge outlined figure fills with blue as income arrives and drops when money leaves.', sees: 'An oversized € figure with grey decimals on the left; a mono ledger on the right that writes itself line by line.', scroll: 'Each scroll step records one entry: the line appears, the figure rolls to the new total and the blue level rises or falls with it. The figure only ever moves because something was recorded.', cursor: 'A blue hairline follows the cursor down the ledger; the row beneath it lights up and shows its running total.', why: 'Vault is about seeing your money as it is. Nothing is estimated, so the number can only change when an entry lands.' },
+      { key: 'v2', name: 'B — The threshold', concept: 'A watch face of 120 hairline ticks. Spending draws a blue arc around it, and the 80% tick is the only thing that ever speaks.', sees: 'A huge ring of ticks with the percentage at its centre and a mono caption for the budget category.', scroll: 'The arc advances tick by tick. At 80% the threshold tick extends and one quiet ring spreads out; past it the arc continues in black to 100%, without alarm.', cursor: 'Ticks near the pointer stretch like a lens and read out their own percentage.', why: 'Each category has its own warning threshold, and the interface was designed never to scold. It informs; it does not judge.' },
+      { key: 'v3', name: 'C — Expected, then recorded', concept: 'A month as thirty oversized numerals. Hollow outlines are expected; solid ones are recorded.', sees: 'A blue field with a calendar of huge white outlined numbers.', scroll: 'The days fill one after another, left to right like ink, up to today (black). The rest of the month stays hollow, and a mono counter rolls recorded against expected.', cursor: 'Pointing at a day flips it for a moment and tags it “expected” or “recorded”.', why: 'It is the calendar’s own rule: everything is expected until you record it as a real transaction.' },
+    ] },
+  { id: 'garden', n: '02', title: 'The Garden', saw: 'Object types (Sources, Concepts, Thoughts, People, Quotes, Definitions), concepts as soft organic blobs with a count, about sixty tags as pills, an Archivist that proposes tags and connections for you to approve, and “Ask the Garden”, which reads only what isn’t Private.',
+    alts: [
+      { key: 'g1', name: 'A — The herbarium', concept: 'A pressed-specimen plate: the six object types as cut-paper shapes, each printed differently, labelled like a botanist’s sheet.', sees: 'An off-white sheet, six organic silhouettes (solid, hatched, dotted, outlined) and mono captions with counts.', scroll: 'The sheet drifts slowly while the specimens bloom one by one; fine stems then grow between the ones that are connected.', cursor: 'A round lens follows the pointer and prints everything beneath it in negative blue.', why: 'The Garden is where saved things grow into concepts. A herbarium is exactly that: collecting, classifying, connecting.' },
+      { key: 'g2', name: 'B — Order from the tags', concept: 'Forty tags float at different depths, sized by how often they are used, then settle into an index.', sees: 'A drifting typographic cloud in three depths, each word with its count.', scroll: 'The words drift past at different speeds, then, one by one, they find their place in four tidy columns. A line appears: the Archivist proposes, you approve.', cursor: 'Words step away from the pointer while loose; hovering one lights its whole family.', why: 'Sixty tags and a helper that proposes order is the product’s own promise. The scroll plays out that tidying.' },
+      { key: 'g3', name: 'C — Ask the Garden', concept: 'A night sky of notes. A question writes itself and only some of the points of light answer.', sees: 'A black field, a typed question, blue points (readable) and hollow rings (private).', scroll: 'The question types in, the points appear, threads draw from the question to the notes it is allowed to read, and a mono line counts read against skipped.', cursor: 'A torch: labels only appear where the pointer is.', why: '“Ask the Garden” reads only what isn’t Private. The composition makes that boundary visible.' },
+    ] },
+  { id: 'loom', n: '03', title: 'Loom', saw: 'A writing studio for novels. A Binder (Manuscript, Characters, Places, Research, Notes, Maps, Timeline), a corkboard of pinned index cards, a serif editor, a word counter against a goal, and everything saved to a folder on your computer.',
+    alts: [
+      { key: 'l1', name: 'A — From a sentence to a manuscript', concept: 'The camera pulls back: one sentence becomes a page, the page becomes a spread, the spread becomes a whole book.', sees: 'A huge line of serif-like prose (public-domain demo text) on white.', scroll: 'It zooms out through three levels: the sentence, the pages it sits on, then the manuscript as a ribbon of chapters, the first one in blue.', cursor: 'The three levels slide against each other as the pointer moves.', why: 'Loom began from wanting to see a whole novel at once, not just the page you are writing.' },
+      { key: 'l2', name: 'B — The thread', concept: 'Scene cards fall onto the board, settle along a story curve and a single blue thread pins them in order.', sees: 'Eleven index-card scenes with mono headings and word counts, then a thread through their pins.', scroll: 'The cards land one by one and straighten; the thread draws from card to card.', cursor: 'The card nearest the pointer lifts and squares up; the loose end of the thread trails after the pointer.', why: 'The corkboard is Loom’s way of seeing structure. The thread is the story’s order made visible.' },
+      { key: 'l3', name: 'C — The long page', concept: 'A horizontal reading of the whole book: chapter numerals drift by while characters, places and research mark the line.', sees: 'Giant outlined chapter numbers on a long ribbon, marks above and below a baseline, a caret that reads the chapter beneath it.', scroll: 'Vertical scrolling pulls the ribbon sideways at three speeds; a goal line fills along the bottom.', cursor: 'A hairline reads the chapter under it; nearby marks reveal what they are.', why: 'Binder, timeline and word goal: the places where a writer keeps their place in a long book.' },
+    ] },
+  { id: 'glow', n: '04', title: 'Glow Beauty Studio', saw: 'A real beauty studio. Black-and-white editorial photography, a high-contrast wordmark with a script “beauty”, a numbered list of services, one rounded “Prenota ora” button. Before the site there was Instagram and direct messages. Only two photographs exist in the screenshots, so they are cropped here and the other plates are drawn stand-ins.',
+    alts: [
+      { key: 'w1', name: 'A — Light across the skin', concept: 'One black-and-white photograph and a band of electric blue that crosses it like daylight through a window.', sees: 'A large portrait crop, an outlined “Glow” overlapping it, a second frame that wipes in beside it.', scroll: 'The crop closes in from the whole picture to the bottles, the wrist, the gingham; the blue light slides across; the nails frame is revealed.', cursor: 'Blue light pools under the pointer and tints the grey beneath it.', why: 'A beauty editorial is made of light and detail. Blue only ever appears as light, never as a fill.' },
+      { key: 'w2', name: 'B — From the feed to the page', concept: 'Nine square posts, scrolling at different speeds, close up into one photograph and a line runs to the booking button.', sees: 'A 3×3 grid of crops moving like a feed, then a whole picture, then “Discover · Choose · Book”.', scroll: 'The columns of the feed drift; the gaps close and each square settles into its slice of one image; the picture slides aside and a line draws to the pill.', cursor: 'While it is still a feed the squares tilt towards the pointer.', why: 'The real arc of the project: Instagram and direct messages, then the website, then Fresha booking. No screenshots, no chat bubbles.' },
+      { key: 'w3', name: 'C — The slit', concept: 'The services scroll through a single horizontal line. Whichever sits on the line turns blue and its plate is wiped into the window.', sees: 'Huge numbered names in a column, a tall window beside them, a ghost numeral.', scroll: 'The list moves through the centre; names fade by distance; plates wipe up from below, each replacing the last.', cursor: 'The window leans toward the pointer and a “Prenota ora” label follows it.', why: 'The numbered services are the studio’s catalogue; here they are read like pages being turned.' },
+    ] },
+];
+---
+<Base title="Lab — Artwork for the four projects (scroll)" lang="en">
+  <div class="wrap">
+    <p class="mono kicker">Lab · Selected work artwork · round 2</p>
+    <h1>Twelve ways to scroll into a project</h1>
+    <p class="lead muted">No sliders, no drag handles, no mini-apps. Each piece is a composition that builds as you scroll; the pointer only adds detail. Figures, tags and labels are demo values and nothing is a screenshot. Scroll through each one. <a href="../work-art-v1/">Round 1 (interactive toys) is kept here.</a></p>
+    <nav class="jump mono">{projects.map((p) => <a href={`#${p.id}`}>{p.n} {p.title}</a>)}</nav>
+  </div>
+
+  {projects.map((p) => (
+    <section class="wrap sec" id={p.id}>
+      <header class="sh">
+        <p class="mono n">{p.n} / 04</p>
+        <h2>{p.title}</h2>
+        <p class="saw"><span class="mono">What the project is</span>{p.saw}</p>
+      </header>
+      {p.alts.map((a) => (
+        <article class="alt">
+          <div class="brief">
+            <h3>{a.name}</h3>
+            <dl>
+              <div><dt class="mono">Concept</dt><dd>{a.concept}</dd></div>
+              <div><dt class="mono">What you see</dt><dd>{a.sees}</dd></div>
+              <div><dt class="mono">While scrolling</dt><dd>{a.scroll}</dd></div>
+              <div><dt class="mono">Cursor</dt><dd>{a.cursor}</dd></div>
+              <div><dt class="mono">Why this project</dt><dd>{a.why}</dd></div>
+            </dl>
+          </div>
+          <div class="trk" data-scene={a.key}>
+            <div class={`st s-${a.key}`} data-chap={a.key === 'l3' ? CH : undefined}>
+              {a.key === 'v1' && (
+                <div class="v1">
+                  <p class="mono lab">Net worth · demo figures</p>
+                  <p class="fig" aria-label="Net worth"><span class="eur">€</span><span class="int">0</span><span class="dec">,00</span></p>
+                  <p class="mono cnt-l">Entries recorded <span class="cnt">0 / 12</span></p>
+                  <ol class="led">{ledger.map(([k, v]) => <li data-a={v}><span class="k">{k}</span><b class={v > 0 ? 'in' : ''}>{v > 0 ? '+' : '−'}{eur(Math.abs(v))}</b><em class="rt mono"></em></li>)}</ol>
+                  <i class="rule" aria-hidden="true"></i>
+                </div>
+              )}
+              {a.key === 'v2' && (
+                <div class="v2">
+                  <svg viewBox="0 0 600 600" aria-hidden="true"><circle class="pulse" cx="300" cy="300" r="232" /></svg>
+                  <p class="mono lab">Budget · Groceries (demo)</p>
+                  <p class="mid"><b class="pc">0</b><span>%</span></p>
+                  <p class="mono thr-l">Your threshold · 80%</p>
+                  <p class="msg">Past the threshold, it informs.<br />It doesn’t judge.</p>
+                  <p class="mono rd" aria-hidden="true"></p>
+                </div>
+              )}
+              {a.key === 'v3' && (
+                <div class="v3">
+                  <p class="mono lab">A month · demo</p>
+                  <div class="wk mono">{wk.map((d) => <span>{d}</span>)}</div>
+                  <div class="cal">{cells.map((d) => d >= 1 && d <= 30 ? <div class={`day${d === 19 ? ' today' : ''}`}><span class="num" data-t={d}>{d}</span></div> : <div class="blank"></div>)}</div>
+                  <p class="mono foot">Recorded <b class="rec">0</b> · Expected <b class="exp">30</b></p>
+                </div>
+              )}
+              {a.key === 'g1' && (
+                <div class="g1">
+                  <svg class="sheet" viewBox="0 0 1000 540" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Six specimen shapes: source, concept, thought, person, quote, definition">
+                    <defs>
+                      <pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><line x1="0" y1="0" x2="0" y2="9" /></pattern>
+                      <pattern id="dots" width="11" height="11" patternUnits="userSpaceOnUse"><circle cx="5.5" cy="5.5" r="2.1" /></pattern>
+                    </defs>
+                    <rect class="frame" x="22" y="22" width="956" height="496" />
+                    {stems.map((d) => <path class="stem" d={d} pathLength="1" />)}
+                    {spec.map((o) => (
+                      <g class="sp" style={`--i:${o.i}`}>
+                        <path class={`bl ${o.k}`} d={o.d} />
+                        <text class="mono cap" x={o.x} y={o.y + o.r + 34} text-anchor="middle">{`${String(o.i + 1).padStart(2, '0')} ${o.t} · ${o.n}`}</text>
+                      </g>
+                    ))}
+                    <text class="mono hd" x="48" y="58">Plate I — Object types</text>
+                    <text class="mono hd" x="952" y="58" text-anchor="end">Demo counts</text>
+                  </svg>
+                  <div class="lens" aria-hidden="true"></div>
+                </div>
+              )}
+              {a.key === 'g2' && (
+                <div class="g2">
+                  <p class="mono lab">Tags · demo</p>
+                  {tags.map((t) => <span class="tg" data-c={t.c} data-g={t.g}><b>{t.w}</b><i class="mono">{t.c}</i></span>)}
+                  <p class="cap"><span class="script">The Archivist</span> proposes. You approve.</p>
+                </div>
+              )}
+              {a.key === 'g3' && (
+                <div class="g3">
+                  <p class="mono lab">Ask the Garden · demo question</p>
+                  <h4 class="q" aria-live="off"></h4>
+                  <svg aria-hidden="true"></svg>
+                  <div class="dots" aria-hidden="true"></div>
+                  <div class="lbls" aria-hidden="true"></div>
+                  <p class="mono key"><span class="k1"></span> readable &nbsp; <span class="k2"></span> private, never read</p>
+                  <p class="mono out"></p>
+                </div>
+              )}
+              {a.key === 'l1' && (
+                <div class="l1">
+                  <div class="lv lv3"><div class="rib">{ribbonBars.map((b) => <div class={`ch${b.n === 1 ? ' one' : ''}`}><i style={`height:${b.h}%`}></i><span class="mono">{b.n}</span></div>)}</div>
+                    <p class="mono t3">Manuscript · 30 chapters · demo</p></div>
+                  <div class="lv lv2"><div class="spread">{pageBars.map((b, k) => <div class={`pg${k === 0 ? ' first' : ''}`}>{b.map((w) => <i style={`width:${w}%`}></i>)}</div>)}</div></div>
+                  <div class="lv lv1"><p class="sent">It is a truth universally acknowledged, that a single man in possession of a good fortune, must be in want of a wife.</p></div>
+                  <p class="mono demo">Demo text, public domain · J. Austen</p>
+                  <p class="mono saved">Saved to a folder on your computer</p>
+                </div>
+              )}
+              {a.key === 'l2' && (
+                <div class="l2">
+                  <p class="mono lab">Corkboard · demo</p>
+                  <svg aria-hidden="true"></svg>
+                  <div class="cards"></div>
+                </div>
+              )}
+              {a.key === 'l3' && (
+                <div class="l3">
+                  <p class="ghost" aria-hidden="true">Manuscript</p>
+                  <div class="grid" aria-hidden="true"></div>
+                  <div class="ribbon" aria-hidden="true">
+                    {chapters.map((c) => <span class="cn" style={`--c:${c}`}>{String(c + 1).padStart(2, '0')}</span>)}
+                    {marks.map((m) => <span class={`mk ${m.k}`} style={`left:calc((${m.c} * 54 + ${f1(m.x)}) * 1cqw);top:calc(58cqh + ${f1(m.y)}cqh)`}><i></i><em class="mono">{kindName[m.k]}</em></span>)}
+                  </div>
+                  <i class="base" aria-hidden="true"></i>
+                  <i class="car" aria-hidden="true"></i>
+                  <p class="mono rd">Chapter 01</p>
+                  <p class="mono gl">Goal · <b>0</b>% of the manuscript (demo)</p>
+                  <i class="hl" aria-hidden="true"></i><p class="mono cur" aria-hidden="true"></p>
+                </div>
+              )}
+              {a.key === 'w1' && (
+                <div class="w1">
+                  <figure class="fr fa"><img src="/lab/glow/glass.png" alt="" /><i class="tint"></i><figcaption class="mono fig">Fig. <b>1</b> / 4</figcaption></figure>
+                  <figure class="fr fb"><img src="/lab/glow/nails.png" alt="" /><i class="tint"></i></figure>
+                  <i class="band" aria-hidden="true"></i>
+                  <p class="ttl" aria-hidden="true"><span class="g">Glow</span><span class="b script">beauty</span></p>
+                  <p class="mono meta">Glow Beauty Studio · Mani · Piedi · Laminazione · Epilazione</p>
+                </div>
+              )}
+              {a.key === 'w2' && (
+                <div class="w2">
+                  <p class="mono l1">Instagram · direct messages</p>
+                  <p class="mono l2">Website · booking</p>
+                  <div class="grid">{tiles.map((t) => <i class="tile" style={`--c:${t.c};--r:${t.r};--z0:${t.z0};--x0:${t.x0};--y0:${t.y0};--dx:${t.dx};--dy:${t.dy};--rot:${t.rot};--sp:${t.sp}`}></i>)}</div>
+                  <i class="ln" aria-hidden="true"></i>
+                  <ol class="steps mono" aria-hidden="true"><li style="--n:1">Discover</li><li style="--n:2">Choose</li><li style="--n:3">Book</li></ol>
+                  <div class="pill" aria-hidden="true"><span>PRENOTA ORA</span><i>→</i></div>
+                </div>
+              )}
+              {a.key === 'w3' && (
+                <div class="w3">
+                  <span class="bg" aria-hidden="true">01</span>
+                  <ol class="list">{services.map(([n, nm]) => <li class="it"><span class="n mono">{n}</span><span class="nm">{nm}</span></li>)}</ol>
+                  <i class="slit" aria-hidden="true"></i>
+                  <div class="win" aria-hidden="true">
+                    <div class="pls">
+                      <div class="pl"><img src="/lab/glow/nails.png" alt="" /></div>
+                      <div class="pl"><svg viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice">{contours.map((c) => <ellipse cx="205" cy="270" rx={c.rx} ry={c.ry} transform="rotate(-16 205 270)" class={c.b ? 'b' : ''} />)}</svg></div>
+                      <div class="pl"><svg viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice">{lashes.map((l) => <path d={l.d} class={l.b ? 'b' : ''} />)}</svg></div>
+                      <div class="pl"><svg viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice">{hair.map((l) => <path d={l.d} class={l.b ? 'b' : ''} />)}</svg></div>
+                    </div>
+                    <p class="mono cp">Fig. 01 — Mani</p>
+                  </div>
+                  <span class="cl mono" aria-hidden="true">Prenota ora ↗</span>
+                </div>
+              )}
+            </div>
+          </div>
+        </article>
+      ))}
+    </section>
+  ))}
+</Base>
+
+<script>
+  import { initScenes } from '../../scripts/lab/work-scroll';
+  document.addEventListener('astro:page-load', () => initScenes());
+</script>
+
+<style is:global>
+  :root { --nav: 3.4rem; }
+  .wrap { padding: clamp(2rem, 6vw, 5rem) var(--gutter) 2rem; max-width: 96rem; margin: 0 auto; }
+  .wrap .kicker { color: var(--blue); margin: 0 0 .6rem; }
+  .wrap h1 { font-size: var(--step-4); line-height: .9; letter-spacing: -.04em; margin: 0 0 1rem; font-weight: 800; }
+  .lead { max-width: 56ch; font-size: var(--step-0); } .lead a { color: var(--blue); }
+  .jump { display: flex; gap: 1.4rem; flex-wrap: wrap; margin-top: 1.6rem; } .jump a { border-bottom: 1px solid var(--blue); padding-bottom: .15rem; }
+  .sec { border-top: 1px solid var(--black); }
+  .sh { display: grid; grid-template-columns: 1fr 2fr; gap: 1rem 3rem; align-items: start; margin-bottom: 2.5rem; padding-top: 1.2rem; }
+  .sh .n { margin: 0; color: var(--blue); } .sh h2 { grid-column: 1; margin: 0; font-size: var(--step-3); line-height: .95; letter-spacing: -.035em; font-weight: 800; }
+  .sh .saw { grid-column: 2; grid-row: 1 / span 2; margin: 0; max-width: 62ch; color: var(--muted); } .sh .saw span { display: block; color: var(--black); margin-bottom: .3rem; }
+  .alt { margin-bottom: 5rem; }
+  .brief { display: grid; grid-template-columns: minmax(14rem, 1fr) 3fr; gap: 1rem 3rem; margin-bottom: 1.2rem; align-items: start; }
+  .brief h3 { margin: 0; font-size: var(--step-1); line-height: 1.05; letter-spacing: -.02em; }
+  .brief dl { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1rem 1.6rem; font-size: .9rem; line-height: 1.4; }
+  .brief dt { color: var(--blue); margin-bottom: .2rem; } .brief dd { margin: 0; }
+  @media (max-width: 800px) { .sh, .brief { grid-template-columns: 1fr; } .sh .saw { grid-column: 1; grid-row: auto; } }
+
+  /* the scroll track and its sticky stage */
+  .trk { height: 330svh; position: relative; }
+  .st { position: sticky; top: var(--nav); height: calc(100svh - var(--nav) - 1rem); overflow: hidden; container-type: size; background: var(--white); border: 1px solid var(--black); isolation: isolate; --p: 0; }
+  .st > div { position: absolute; inset: 0; }
+  .st .lab { position: absolute; left: 1.2rem; top: 1rem; margin: 0; z-index: 3; color: var(--muted); }
+  .st .mono { font-size: .72rem; letter-spacing: .02em; }
+  .st[class*="s-l2"], .st.s-l3 { }
+  @property --lr { syntax: '<length>'; inherits: true; initial-value: 0px; }
+
+  /* ───────── VAULT A ───────── */
+  .v1 .fig { position: absolute; left: 4cqw; top: 50%; transform: translateY(-54%); margin: 0; font-size: min(15cqw, 36cqh); line-height: .9; font-weight: 800; letter-spacing: -.055em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .v1 .int { color: transparent; -webkit-text-stroke: 2px var(--black); background: linear-gradient(to top, var(--blue) var(--lv, 0%), transparent var(--lv, 0%)); -webkit-background-clip: text; background-clip: text; padding-right: .02em; }
+  .v1 .eur { color: transparent; -webkit-text-stroke: 2px var(--black); font-size: .6em; vertical-align: .38em; margin-right: .06em; }
+  .v1 .dec { color: color-mix(in srgb, var(--black) 28%, var(--white)); font-size: .5em; letter-spacing: -.03em; }
+  .v1 .cnt-l { position: absolute; left: 4cqw; bottom: 1.2rem; margin: 0; color: var(--muted); } .v1 .cnt-l .cnt { color: var(--black); margin-left: .6rem; }
+  .v1 .led { position: absolute; right: 3cqw; top: 8cqh; bottom: 6cqh; width: min(30cqw, 26rem); margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; justify-content: space-between; }
+  .v1 .led li { display: grid; grid-template-columns: 1fr auto; gap: .1rem .8rem; align-items: baseline; border-top: 1px solid var(--black); padding-top: .35rem; opacity: 0; transform: translateY(14px); transition: opacity .5s var(--ease), transform .5s var(--ease), color .2s; font-size: clamp(.78rem, 1.7cqh, 1rem); position: relative; }
+  .v1 .led li.on { opacity: 1; transform: none; } .v1 .led b { font-weight: 600; font-variant-numeric: tabular-nums; } .v1 .led b.in { color: var(--blue); }
+  .v1 .led .rt { grid-column: 1 / -1; font-style: normal; color: var(--blue); max-height: 0; opacity: 0; overflow: hidden; transition: max-height .25s, opacity .25s; }
+  .v1 .led li.hot { color: var(--blue); } .v1 .led li.hot .rt { max-height: 1.4rem; opacity: 1; } .v1 .led li.hot .rt::before { content: 'balance '; color: var(--muted); }
+  .v1 .rule { position: absolute; left: 0; right: 0; top: var(--my); height: 1px; background: var(--blue); opacity: calc(var(--in) * .55); pointer-events: none; }
+
+  /* ───────── VAULT B ───────── */
+  .v2 svg { position: absolute; left: 50%; top: 50%; width: min(84cqh, 80cqw); aspect-ratio: 1; transform: translate(-50%, -50%); overflow: visible; }
+  .v2 .tk { stroke: color-mix(in srgb, var(--black) 40%, var(--white)); stroke-width: 1.3; stroke-linecap: round; } .v2 .tk.on { stroke: var(--blue); stroke-width: 2.4; } .v2 .tk.hi { stroke: var(--black); stroke-width: 2.4; }
+  .v2 .tk.thr { stroke: var(--black); stroke-width: 3; } .v2 .lbl { fill: var(--muted); font-size: 13px; }
+  .v2 .pulse { fill: none; stroke: var(--blue); stroke-width: 1.5; opacity: 0; transform-box: fill-box; transform-origin: center; } .v2 svg.ping .pulse { animation: vping 1.6s var(--ease); }
+  @keyframes vping { 0% { opacity: .9; transform: scale(1); } 100% { opacity: 0; transform: scale(1.32); } }
+  .v2 .mid { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -54%); margin: 0; font-weight: 800; letter-spacing: -.05em; line-height: .9; font-size: min(30cqh, 22cqw); font-variant-numeric: tabular-nums; } .v2 .mid span { font-size: .38em; letter-spacing: 0; color: var(--muted); margin-left: .08em; }
+  .v2 .thr-l { position: absolute; left: 50%; top: calc(50% + min(22cqh, 15cqw)); transform: translateX(-50%); margin: 0; color: var(--blue); opacity: 0; transition: opacity .5s; } .st.past .thr-l { opacity: 1; }
+  .v2 .msg { position: absolute; left: 4cqw; bottom: 6cqh; margin: 0; font-size: clamp(1.1rem, 2.4cqw, 2rem); line-height: 1.12; letter-spacing: -.02em; font-weight: 500; opacity: 0; transform: translateY(12px); transition: opacity .6s var(--ease), transform .6s var(--ease); } .st.past .msg { opacity: 1; transform: none; }
+  .v2 .rd { position: absolute; left: var(--mx); top: var(--my); transform: translate(14px, -50%); margin: 0; color: var(--blue); pointer-events: none; font-size: .85rem !important; }
+
+  /* ───────── VAULT C ───────── */
+  .st.s-v3 { background: var(--blue); color: var(--white); border-color: var(--blue); } .s-v3 .lab { color: color-mix(in srgb, var(--white) 70%, var(--blue)); }
+  .v3 .wk { position: absolute; left: 4cqw; right: 4cqw; top: 3.4rem; display: grid; grid-template-columns: repeat(7, 1fr); color: color-mix(in srgb, var(--white) 70%, var(--blue)); }
+  .v3 .cal { position: absolute; left: 4cqw; right: 4cqw; top: calc(3.4rem + 1.6rem); bottom: 3.4rem; display: grid; grid-template-columns: repeat(7, 1fr); grid-template-rows: repeat(5, 1fr); border-top: 1px solid color-mix(in srgb, var(--white) 55%, var(--blue)); }
+  .v3 .day { position: relative; display: grid; place-items: center; border-left: 1px solid color-mix(in srgb, var(--white) 22%, var(--blue)); cursor: default; }
+  .v3 .num { position: relative; font-size: min(12cqh, 7.5cqw); font-weight: 800; letter-spacing: -.05em; line-height: 1; color: transparent; -webkit-text-stroke: 1.5px var(--white); font-variant-numeric: tabular-nums; }
+  .v3 .num::after { content: attr(data-t); position: absolute; inset: 0; color: var(--white); -webkit-text-stroke: 0; clip-path: inset(0 calc((1 - var(--f, 0)) * 100%) 0 0); transition: clip-path .25s; }
+  .v3 .today .num::after { color: var(--black); } .v3 .today .num { -webkit-text-stroke-color: var(--black); }
+  .v3 .day::after { content: 'expected'; position: absolute; right: .5rem; bottom: .35rem; font: 500 .62rem/1 var(--font-mono); opacity: 0; transition: opacity .2s; text-transform: uppercase; letter-spacing: .06em; }
+  .v3 .day[data-rec]::after { content: 'recorded'; } .v3 .day:hover::after { opacity: .9; }
+  .v3 .day:not([data-rec]):hover .num::after { clip-path: inset(0 0 0 0); } .v3 .day[data-rec]:hover .num::after { clip-path: inset(0 100% 0 0); }
+  .v3 .foot { position: absolute; left: 4cqw; bottom: 1.1rem; margin: 0; } .v3 .foot b { font-weight: 500; margin-right: .5rem; }
+
+  /* ───────── GARDEN A ───────── */
+  .st.s-g1 { background: #eceae3; }
+  .g1 { position: absolute; inset: 0; --lr: 0px; transition: --lr .45s var(--ease); } .g1:hover { --lr: 130px; }
+  .g1 svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: translateY(calc((.5 - var(--p)) * 5%)) scale(calc(1.07 - var(--p) * .07)); transform-origin: 50% 50%; }
+  .g1 .frame { fill: none; stroke: var(--black); stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .g1 .sp { --e0: clamp(0, calc((var(--p) - var(--i) * .075 - .03) * 6), 1); --e: calc(var(--e0) * var(--e0) * (3 - 2 * var(--e0))); transform-box: fill-box; transform-origin: center; transform: scale(var(--e)); opacity: var(--e); }
+  .g1 .bl { stroke: var(--black); stroke-width: 1.4; fill: none; vector-effect: non-scaling-stroke; }
+  .g1 .sk { fill: var(--black); } .g1 .sb { fill: var(--blue); stroke: none; } .g1 .ob { stroke: var(--blue); stroke-width: 2.2; } .g1 .ht { fill: url(#hatch); } .g1 .dt { fill: url(#dots); }
+  .g1 #hatch line { stroke: var(--blue); stroke-width: 1.6; } .g1 #dots circle { fill: var(--black); }
+  .g1 .stem { fill: none; stroke: var(--black); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: calc(1 - clamp(0, (var(--p) - .5) * 3, 1)); }
+  .g1 .cap, .g1 .hd { font-size: 14px; fill: var(--black); } .g1 .hd { fill: var(--muted); } .g1 .cap { opacity: calc((var(--e0, 1))); }
+  .g1 .lens { position: absolute; inset: 0; background: var(--blue); clip-path: circle(var(--lr) at var(--mx) var(--my)); pointer-events: none; }
+  .g1 .lens svg { background: var(--blue); } .g1 .lens .neg * { stroke: var(--white) !important; } .g1 .lens .neg path.bl:not(.ob) { fill: var(--white) !important; } .g1 .lens .neg .cap, .g1 .lens .neg .hd { fill: var(--white); stroke: none !important; } .g1 .lens .neg .frame { stroke: var(--white); } .g1 .lens .neg .ob { fill: none !important; }
+
+  /* ───────── GARDEN B ───────── */
+  .g2 .tg { position: absolute; left: 0; top: 0; transform-origin: 0 0; white-space: nowrap; display: inline-flex; align-items: flex-start; gap: .2rem; will-change: transform, opacity; cursor: default; font-size: 1.15rem; }
+  .g2 .tg b { font-weight: 700; letter-spacing: -.03em; transition: color .2s; } .g2 .tg i { font-style: normal; font-size: .5em; color: var(--muted); margin-top: .15em; } .g2 .tg.lit b { color: var(--blue); }
+  .g2 .cap { position: absolute; left: 7cqw; bottom: 1.6rem; margin: 0; font-size: clamp(1rem, 2cqw, 1.5rem); opacity: var(--o, 0); } .g2 .cap .script { color: var(--blue); font-size: 1.9em; margin-right: .15em; vertical-align: -.1em; line-height: .6; }
+
+  /* ───────── GARDEN C ───────── */
+  .st.s-g3 { background: var(--black); color: var(--white); border-color: var(--black); } .s-g3 .lab { color: color-mix(in srgb, var(--white) 55%, var(--black)); }
+  .g3 .q { position: absolute; left: 4cqw; top: 50%; transform: translateY(-50%); width: 32cqw; margin: 0; font-size: min(5.2cqw, 12cqh); line-height: 1; letter-spacing: -.04em; font-weight: 700; min-height: 3em; } .g3 .q::after { content: '|'; color: var(--blue); margin-left: .05em; animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .g3 svg { position: absolute; inset: 0; width: 100%; height: 100%; } .g3 .th { fill: none; stroke: var(--blue); stroke-width: 1.3; stroke-dasharray: 1; stroke-dashoffset: 1; }
+  .g3 .dots, .g3 .lbls { position: absolute; inset: 0; pointer-events: none; }
+  .g3 .dot { position: absolute; width: 11px; height: 11px; margin: -5.5px; border-radius: 50%; background: var(--blue); box-shadow: 0 0 0 5px color-mix(in srgb, var(--blue) 28%, transparent), 0 0 26px 6px color-mix(in srgb, var(--blue) 55%, transparent); opacity: var(--o, 0); transform: scale(calc(.4 + var(--o, 0) * .6)); }
+  .g3 .dot.priv { background: transparent; border: 1.5px solid color-mix(in srgb, var(--white) 70%, var(--black)); box-shadow: none; }
+  .g3 .lbls { -webkit-mask-image: radial-gradient(circle 150px at var(--mx) var(--my), #000 20%, transparent 100%); mask-image: radial-gradient(circle 150px at var(--mx) var(--my), #000 20%, transparent 100%); }
+  .g3 .lb { position: absolute; transform: translate(12px, -50%); white-space: nowrap; color: var(--white); }
+  @media (hover: none) { .g3 .lbls { -webkit-mask-image: none; mask-image: none; opacity: .0; } .st.read .g3 .lbls { opacity: .7; } }
+  .g3 .key { position: absolute; left: 4cqw; bottom: 1.2rem; margin: 0; color: color-mix(in srgb, var(--white) 60%, var(--black)); } .g3 .key span { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: .4rem; vertical-align: -1px; } .g3 .k1 { background: var(--blue); } .g3 .k2 { border: 1.5px solid var(--white); }
+  .g3 .out { position: absolute; right: 3cqw; bottom: 1.2rem; margin: 0; color: var(--blue); opacity: 0; transition: opacity .5s; } .st.read .g3 .out { opacity: 1; }
+
+  /* ───────── LOOM A ───────── */
+  .l1 .lv { position: absolute; inset: 0; display: grid; place-items: center; }
+  .l1 .lv1 { opacity: var(--o1, 1); transform: translate(calc(var(--nx) * -10px), calc(var(--ny) * -8px)); } .l1 .sent { margin: 0; width: min(88cqw, 70rem); font-size: min(6.6cqw, 14cqh); line-height: 1.04; letter-spacing: -.035em; font-weight: 600; transform: scale(var(--a1, 1)); transform-origin: 8% 26%; }
+  .l1 .lv2 { opacity: var(--o2, 0); transform: translate(calc(var(--nx) * 16px), calc(var(--ny) * 12px)); } .l1 .spread { display: flex; gap: 2.4cqw; transform: scale(var(--a2, 3)); transform-origin: 14% 18%; }
+  .l1 .pg { width: 19cqw; aspect-ratio: .72; background: var(--white); border: 1px solid var(--black); padding: 1.4cqw; display: flex; flex-direction: column; gap: .5cqw; box-shadow: 0 .6rem 1.4rem -1rem rgba(0, 0, 0, .5); } .l1 .pg i { display: block; height: .38cqw; min-height: 2px; background: color-mix(in srgb, var(--black) 85%, var(--white)); } .l1 .pg.first i:first-child { background: var(--blue); height: .6cqw; }
+  .l1 .lv3 { opacity: var(--o3, 0); transform: translate(calc(var(--nx) * 28px), calc(var(--ny) * 18px)); } .l1 .rib { display: flex; gap: 1.1cqw; align-items: flex-end; height: 44cqh; transform: scale(var(--a3, 3.6)); transform-origin: 0% 90%; }
+  .l1 .ch { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: .5rem; height: 100%; width: 1.9cqw; } .l1 .ch i { display: block; width: 62%; background: var(--black); } .l1 .ch.one i { background: var(--blue); } .l1 .ch span { font-size: .5rem !important; color: var(--muted); }
+  .l1 .t3 { position: absolute; left: 4cqw; top: 1rem; margin: 0; color: var(--muted); opacity: var(--o4, 0); }
+  .l1 .demo { position: absolute; right: 1.2rem; top: 1rem; margin: 0; color: var(--muted); } .l1 .saved { position: absolute; left: 4cqw; bottom: 1.2rem; margin: 0; color: var(--blue); opacity: var(--o4, 0); }
+
+  /* ───────── LOOM B ───────── */
+  .l2 { background-image: radial-gradient(circle, color-mix(in srgb, var(--black) 22%, transparent) 1px, transparent 1.4px); background-size: 28px 28px; }
+  .l2 svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; } .l2 .thread, .l2 .tail { fill: none; stroke: var(--blue); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; } .l2 .thread { stroke-dasharray: 1; stroke-dashoffset: 1; } .l2 .tail { opacity: 0; }
+  .l2 .cd { position: absolute; left: 0; top: 0; width: 9cqw; min-width: 6.4rem; aspect-ratio: .74; background: var(--white); border: 1px solid var(--black); padding: .7rem .6rem .5rem; display: flex; flex-direction: column; gap: .35rem; box-shadow: 0 .5rem 1rem -.7rem rgba(0, 0, 0, .55); will-change: transform; transition: box-shadow .25s; }
+  .l2 .cd.up { box-shadow: 0 1.4rem 1.8rem -1rem rgba(0, 0, 0, .55); z-index: 3; }
+  .l2 .cd b { font-weight: 500; font-size: .66rem !important; } .l2 .cd .ln { display: block; height: 3px; background: color-mix(in srgb, var(--black) 80%, var(--white)); width: 100%; } .l2 .cd .ln.s { width: 62%; } .l2 .cd em { font-style: normal; margin-top: auto; color: var(--muted); font-size: .6rem !important; }
+  .l2 .pin { position: absolute; left: 50%; top: -5px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: var(--blue); box-shadow: 0 0 0 3px var(--white); opacity: var(--e, 0); }
+
+  /* ───────── LOOM C ───────── */
+  .l3 { --rib: calc(12 * 54cqw - 100cqw); }
+  .l3 .ghost { position: absolute; left: 0; top: 5cqh; margin: 0; font-size: 20cqh; font-weight: 800; letter-spacing: -.06em; line-height: .9; color: transparent; -webkit-text-stroke: 1px color-mix(in srgb, var(--black) 20%, var(--white)); white-space: nowrap; transform: translateX(calc(var(--p) * var(--rib) * -.28)); }
+  .l3 .grid { position: absolute; left: 0; top: 0; bottom: 0; width: calc(12 * 54cqw); background: repeating-linear-gradient(to right, var(--line) 0 1px, transparent 1px 13.5cqw); transform: translateX(calc(var(--p) * var(--rib) * -.6)); }
+  .l3 .ribbon { position: absolute; left: 0; top: 0; bottom: 0; width: calc(12 * 54cqw); transform: translateX(calc(var(--p) * var(--rib) * -1)); }
+  .l3 .cn { position: absolute; left: calc(var(--c) * 54cqw); top: 58cqh; transform: translateY(-104%); margin-left: 3cqw; font-size: 36cqh; font-weight: 800; letter-spacing: -.07em; line-height: .8; color: transparent; -webkit-text-stroke: 1.6px var(--black); font-variant-numeric: tabular-nums; }
+  .l3 .base { position: absolute; left: 0; right: 0; top: 58cqh; height: 1px; background: var(--black); }
+  .l3 .mk { position: absolute; display: flex; align-items: center; gap: .5rem; transform: translate(-50%, -50%); } .l3 .mk i { display: block; width: 12px; height: 12px; background: var(--black); } .l3 .mk.char i { border-radius: 50%; } .l3 .mk.note i { background: transparent; border: 1.5px solid var(--black); border-radius: 50%; } .l3 .mk.place i { background: var(--blue); }
+  .l3 .mk em { font-style: normal; color: var(--blue); opacity: var(--near, 0); transition: opacity .15s; } .l3 .mk i { transform: scale(calc(1 + var(--near, 0) * .7)); transition: transform .15s; }
+  .l3 .car { position: absolute; left: 34cqw; top: 58cqh; width: 0; height: 0; border: 8px solid transparent; border-bottom: 12px solid var(--blue); margin: .2rem 0 0 -8px; } .l3 .car::before { content: ''; position: absolute; left: -.5px; top: -62cqh; width: 1px; height: 60cqh; background: var(--blue); }
+  .l3 .rd { position: absolute; left: calc(34cqw + .8rem); bottom: 1.2rem; margin: 0; color: var(--blue); } .l3 .gl { position: absolute; left: 4cqw; bottom: 1.2rem; margin: 0; color: var(--muted); } .l3 .gl::after { content: ''; position: absolute; left: 0; right: -22cqw; bottom: -.5rem; height: 2px; background: linear-gradient(to right, var(--blue) calc(var(--p) * 100%), var(--line) 0); }
+  .l3 .hl { position: absolute; top: 0; bottom: 0; left: var(--mx); width: 1px; background: var(--black); opacity: calc(var(--in) * .4); pointer-events: none; } .l3 .cur { position: absolute; left: var(--mx); top: .9rem; transform: translateX(.5rem); margin: 0; pointer-events: none; }
+
+  /* ───────── GLOW A ───────── */
+  .st.s-w1 { background: #e9e6df; }
+  .w1 .fr { position: absolute; margin: 0; overflow: hidden; background: #1c1b1a; --sx: -999px; --sy: -999px; } .w1 .fr img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.08); }
+  .w1 .fa { left: 9cqw; top: 6cqh; width: 36cqw; height: 88cqh; transform: translate(calc(var(--nx) * 12px), calc(var(--ny) * 10px)); }
+  .w1 .fa img { transform: scale(var(--s, 1)); transform-origin: var(--ox, 50%) var(--oy, 50%); }
+  .w1 .fb { right: 8cqw; top: 22cqh; width: 40cqw; height: 52cqh; clip-path: inset(0 calc((1 - var(--w, 0)) * 100%) 0 0); transform: translate(calc(var(--nx) * -18px), calc(var(--ny) * -12px)); }
+  .w1 .fb img { transform: scale(calc(1.5 - var(--w, 0) * .45)); transform-origin: 70% 30%; }
+  .w1 .tint { position: absolute; inset: 0; background: var(--blue); mix-blend-mode: multiply; -webkit-mask-image: radial-gradient(circle 150px at var(--sx) var(--sy), #000, transparent 100%); mask-image: radial-gradient(circle 150px at var(--sx) var(--sy), #000, transparent 100%); pointer-events: none; }
+  .w1 .band { position: absolute; top: -10%; bottom: -10%; left: 0; width: 100%; background: linear-gradient(100deg, transparent calc(var(--bx, -25%) - 16%), color-mix(in srgb, var(--blue) 34%, transparent) var(--bx, -25%), transparent calc(var(--bx, -25%) + 16%)); mix-blend-mode: multiply; pointer-events: none; z-index: 2; }
+  .w1 .ttl { position: absolute; left: 30cqw; top: 52cqh; margin: 0; z-index: 3; mix-blend-mode: difference; transform: translate(calc(var(--nx) * 26px), calc(var(--ny) * 14px)); pointer-events: none; }
+  .w1 .g { font-size: min(21cqw, 44cqh); font-weight: 800; letter-spacing: -.06em; line-height: .85; color: transparent; -webkit-text-stroke: 2px #fff; } .w1 .b { position: absolute; left: 26%; top: 54%; font-size: min(11cqw, 22cqh); color: #fff; }
+  .w1 .meta { position: absolute; left: 9cqw; bottom: 1.2rem; margin: 0; z-index: 4; color: var(--white); mix-blend-mode: difference; } .w1 .fig { position: absolute; left: .8rem; bottom: .7rem; margin: 0; color: var(--white); z-index: 3; }
+
+  /* ───────── GLOW B ───────── */
+  .w2 .grid { position: absolute; left: 50%; top: 50%; height: 66cqh; aspect-ratio: 594 / 665; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); gap: calc((1 - var(--e, 0)) * 14px);
+    transform: translate(-50%, -50%) translateX(calc(var(--f, 0) * -26cqw)) perspective(1200px) rotateX(calc(var(--ny) * -9deg * (1 - var(--e, 0)))) rotateY(calc(var(--nx) * 11deg * (1 - var(--e, 0)))); }
+  .w2 .tile { display: block; background: url(/lab/glow/glass.png) no-repeat; background-size: calc((var(--z0) + (300 - var(--z0)) * var(--e, 0)) * 1%) auto; background-position: calc((var(--x0) + (var(--c) * 50 - var(--x0)) * var(--e, 0)) * 1%) calc((var(--y0) + (var(--r) * 50 - var(--y0)) * var(--e, 0)) * 1%); filter: grayscale(1) contrast(1.05);
+    transform: translate(calc((1 - var(--e, 0)) * var(--dx) * 1px), calc((1 - var(--e, 0)) * (var(--dy) * 1px + (var(--p) - .3) * var(--sp) * 36cqh))) rotate(calc((1 - var(--e, 0)) * var(--rot) * 1deg)); transition: filter .3s; }
+  .w2 .tile:hover { filter: grayscale(1) contrast(1.1) brightness(1.1) sepia(0) drop-shadow(0 0 0 transparent); outline: 2px solid var(--blue); outline-offset: -2px; }
+  .w2 .l1, .w2 .l2 { position: absolute; left: 4cqw; top: 1rem; margin: 0; color: var(--muted); } .w2 .l1 { opacity: calc(1 - var(--f, 0) * 1.4); } .w2 .l2 { opacity: calc((var(--f, 0) - .4) * 1.7); color: var(--blue); }
+  .w2 .ln { position: absolute; left: 47cqw; top: 50%; width: 40cqw; height: 2px; background: var(--blue); transform-origin: left; transform: scaleX(var(--l, 0)); }
+  .w2 .steps { position: absolute; left: 47cqw; top: calc(50% - 2.2rem); width: 40cqw; margin: 0; padding: 0; list-style: none; display: flex; justify-content: space-between; } .w2 .steps li { opacity: clamp(0, calc((var(--l, 0) - var(--n) * .28) * 6), 1); }
+  .w2 .pill { position: absolute; right: 4cqw; top: 50%; transform: translateY(-50%); display: flex; align-items: center; gap: 1.2rem; padding: 1rem 1.6rem; border-radius: 999px; background: var(--blue); color: var(--white); font-weight: 700; letter-spacing: .06em; clip-path: inset(0 calc((1 - clamp(0, (var(--l, 0) - .7) * 3.4, 1)) * 100%) 0 0 round 999px); }
+
+  /* ───────── GLOW C ───────── */
+  .w3 .bg { position: absolute; left: 2cqw; bottom: -6cqh; font-size: 60cqh; font-weight: 800; letter-spacing: -.07em; line-height: .8; color: transparent; -webkit-text-stroke: 1px color-mix(in srgb, var(--black) 16%, var(--white)); }
+  .w3 .list { position: absolute; left: 5cqw; top: 50%; margin: 0; padding: 0; list-style: none; transform: translateY(calc(var(--ty, 0) * 24cqh)); }
+  .w3 .it { display: flex; align-items: baseline; gap: 1.4rem; height: 24cqh; opacity: clamp(.12, calc(1 - var(--d, 1) * .9), 1); color: color-mix(in srgb, var(--blue) calc(clamp(0, 1.5 - var(--d, 1) / .3, 1) * 100%), var(--black)); }
+  .w3 .nm { font-size: min(9.2cqw, 17cqh); font-weight: 800; letter-spacing: -.055em; line-height: 24cqh; } .w3 .n { color: inherit; width: 2rem; }
+  .w3 .slit { position: absolute; left: 0; right: 0; top: 50%; height: 24cqh; margin-top: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); pointer-events: none; transform: translateY(0); }
+  .w3 .win { position: absolute; right: 5cqw; top: 8cqh; width: 32cqw; height: 84cqh; overflow: hidden; background: var(--white); border: 1px solid var(--black); transform: translate(calc(var(--nx) * 16px), calc(var(--ny) * 12px)) perspective(900px) rotateY(calc(var(--nx) * -4deg)); transition: transform .2s ease-out; }
+  .w3 .pls { position: absolute; inset: 0; } .w3 .pl { position: absolute; inset: 0; background: var(--white); clip-path: inset(calc((1 - var(--r, 1)) * 100%) 0 0 0); } .w3 .pl img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.05) brightness(1.05); transform: scale(1.25); transform-origin: 70% 20%; }
+  .w3 .pl svg { width: 100%; height: 100%; } .w3 .pl path, .w3 .pl ellipse { fill: none; stroke: var(--black); stroke-width: 1.1; } .w3 .pl .b { stroke: var(--blue); stroke-width: 1.8; }
+  .w3 .cp { position: absolute; left: .8rem; bottom: .7rem; margin: 0; color: var(--black); background: var(--white); padding: .15rem .4rem; }
+  .w3 .cl { position: absolute; left: var(--mx); top: var(--my); transform: translate(16px, -140%); background: var(--blue); color: var(--white); padding: .5rem .9rem; border-radius: 999px; opacity: var(--pin, 0); transition: opacity .2s; pointer-events: none; z-index: 5; white-space: nowrap; }
+
+  .v1 .fig, .v3 .num, .l3 .cn, .l3 .ghost, .w1 .g, .w3 .bg { font-family: var(--font-name); }
+  @media (prefers-reduced-motion: reduce) { .v2 svg.ping .pulse { animation: none; } .g3 .q::after { animation: none; } .st * { transition: none !important; } }
+  @media (max-width: 700px) {
+    .trk { height: 300svh; }
+    .v1 .fig { font-size: 20cqw; top: 22%; } .v1 .led { left: 4cqw; right: 4cqw; width: auto; top: 42cqh; }
+    .g3 .q { width: 40cqw; font-size: 7cqw; } .w3 .win { width: 40cqw; } .w3 .nm { font-size: 11cqw; } .w1 .fa { width: 46cqw; left: 4cqw; } .w1 .fb { width: 44cqw; right: 3cqw; }
+    .l1 .pg { width: 26cqw; } .l2 .cd { width: 12cqw; }
+  }
+</style>

@@ -1,0 +1,43 @@
+---
+import Base from '../../../layouts/Base.astro';
+const items = [
+  ['00', 'Thread + Inside the letters', 'The earlier pair: a draggable thread through the name, and words revealed inside the glyphs.', '00-thread-and-letters'],
+  ['01', 'The Living Canvas', 'A flow field of lines and particles that swirl around the cursor. Clicks leave vortices that slowly fade; energy turns the field blue.', '01-living-canvas'],
+  ['02', 'The Infinite Desk', 'A pannable desk with draggable objects. Overlaps reveal numbered relationships. Scatter and tidy re-compose it.', '02-infinite-desk'],
+  ['03', 'The Archive in Motion', 'Cards that continuously reorganise through different layouts. Hover to turn one over, select to see its connections.', '03-archive-in-motion'],
+  ['04', 'The Editorial Entrance', 'The name as a magazine cover with layered annotations. Peel the page corner to reveal the contents beneath.', '04-editorial-entrance'],
+  ['05', 'The Composition', 'A full-screen graphic composition that responds to the cursor and recomposes on every click.', '05-composition'],
+  ['06', 'The Personal Universe', 'Abstract wireframe sculptures in 3D around the name. Drag to rotate, hover a form to reveal its relations.', '06-personal-universe'],
+  ['07', 'Aether Flow', 'A drifting particle network the pointer pushes through, joined by hairlines, with the outlined name filling as you hover. A port of a reference component, recoloured.', '07-aether-flow'],
+  ['—', 'Selected work artwork', 'Twelve interactive alternatives, three per project, drawn from the real product screenshots.', '../work-art'],
+];
+---
+<Base title="Lab — Opening prototypes" lang="en">
+  <div class="wrap">
+    <p class="mono kicker">Lab · Opening prototypes</p>
+    <h1>Eight ways in</h1>
+    <p class="muted lead">Each one keeps the name as the anchor. The homepage is untouched until one is chosen. Imagery in 02–05 is procedurally generated placeholder art, standing in for real photography.</p>
+    <ol class="list">
+      {items.map(([n, t, d, slug]) => (
+        <li><a href={`/lab/opening/${slug}/`}><span class="mono n">{n}</span><span class="t">{t}</span><span class="d">{d}</span><span class="arrow" aria-hidden="true">→</span></a></li>
+      ))}
+    </ol>
+  </div>
+</Base>
+
+<style>
+  .wrap { padding: clamp(2rem, 6vw, 5rem) var(--gutter) 6rem; max-width: 70rem; }
+  .kicker { color: var(--blue); margin: 0 0 .6rem; }
+  h1 { font-size: var(--step-4); line-height: .9; letter-spacing: -0.04em; margin: 0 0 1rem; font-weight: 800; }
+  .muted { color: var(--muted); }
+  .lead { max-width: 56ch; margin: 0 0 3rem; }
+  .list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  .list li { border-bottom: 1px solid var(--line); }
+  .list a { display: grid; grid-template-columns: 3rem minmax(0, 18rem) 1fr 2rem; gap: 1rem; align-items: baseline; padding: 1.1rem 0; text-decoration: none; transition: padding .3s var(--ease), color .2s; }
+  .list a:hover { color: var(--blue); padding-left: .6rem; }
+  .n { color: var(--muted); }
+  .t { font-size: var(--step-1); font-weight: 600; letter-spacing: -0.02em; }
+  .d { color: var(--muted); font-size: .95rem; }
+  .arrow { text-align: right; }
+  @media (max-width: 760px) { .list a { grid-template-columns: 2.4rem 1fr; } .d { grid-column: 2; } .arrow { display: none; } }
+</style>

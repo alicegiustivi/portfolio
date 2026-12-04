@@ -1,0 +1,46 @@
+---
+import { ui, langs, type Lang } from '../data/ui';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = ui[lang];
+const path = Astro.url.pathname;
+const hrefFor = (l: Lang) => (path.startsWith(`/${lang}/`) ? path.replace(`/${lang}/`, `/${l}/`) : `/${l}/`);
+---
+<header class="site-header">
+  <a class="brand" href={`/${lang}/`}>Alice Giustivi</a>
+  <nav class="tools" aria-label="Site">
+    <span class="langs mono" role="group" aria-label="Language">
+      {langs.map((l, i) => (
+        <>
+          {i > 0 && <span aria-hidden="true">/</span>}
+          <a href={hrefFor(l)} hreflang={l} lang={l} aria-current={l === lang ? 'true' : undefined}>{l.toUpperCase()}</a>
+        </>
+      ))}
+    </span>
+    <button class="index-toggle mono" type="button" data-index-toggle aria-controls="index" aria-expanded="false">
+      <span class="when-closed">{t.index}</span><span class="when-open">{t.close}</span>
+      <span class="plus" aria-hidden="true"></span>
+    </button>
+  </nav>
+</header>
+
+<style>
+  .site-header { position: sticky; top: 0; z-index: 30; display: flex; justify-content: space-between; align-items: center; padding: .7rem var(--gutter); background: color-mix(in srgb, var(--white) 86%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); height: 3.4rem; }
+  .brand { font-weight: 700; text-decoration: none; letter-spacing: -0.01em; }
+  .tools { display: flex; align-items: center; gap: 1.4rem; }
+  .langs { display: flex; gap: .45rem; color: var(--muted); }
+  .langs a { text-decoration: none; padding: .2rem 0; }
+  .langs a[aria-current='true'] { color: var(--black); border-bottom: 1px solid var(--blue); }
+  .langs a:hover { color: var(--blue); }
+  .index-toggle { display: inline-flex; align-items: center; gap: .6rem; cursor: pointer; background: var(--black); color: var(--white); border: 0; border-radius: 999px; padding: .5rem 1rem .5rem 1.1rem; transition: background .25s; }
+  .index-toggle:hover { background: var(--blue); }
+  .plus { position: relative; width: .7rem; height: .7rem; transition: transform .5s var(--ease); }
+  .plus::before, .plus::after { content: ''; position: absolute; background: currentColor; }
+  .plus::before { left: 0; right: 0; top: calc(50% - .5px); height: 1px; }
+  .plus::after { top: 0; bottom: 0; left: calc(50% - .5px); width: 1px; }
+  .when-open { display: none; }
+  :global(html.index-open) .when-open { display: inline; }
+  :global(html.index-open) .when-closed { display: none; }
+  :global(html.index-open) .plus { transform: rotate(45deg); }
+  :global(html.index-open) .index-toggle { background: var(--blue); }
+</style>

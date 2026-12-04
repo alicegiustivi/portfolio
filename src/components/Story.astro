@@ -1,0 +1,116 @@
+---
+import { nodes, edges } from '../data/graph';
+import { scenes } from '../data/story';
+import { ui, type Lang } from '../data/ui';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = ui[lang].glimpse;
+const byId = new Map(nodes.map((n) => [n.id, n]));
+const items = scenes.map((sc) => {
+  const node = byId.get(sc.id)!;
+  const touches = edges.filter(([a, b]) => a === sc.id || b === sc.id).map(([a, b]) => byId.get(a === sc.id ? b : a)!).filter((n) => n.kind !== 'interest');
+  return { ...sc, label: node.label[lang], touches };
+});
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+<section class="story" id="story" data-lang={lang} style={`--n:${items.length}`} aria-labelledby="story-h">
+  <div class="stage">
+    <header class="top">
+      <h2 id="story-h" class="mono kicker">{t.kicker}</h2>
+      <p class="mono count" aria-hidden="true"><span data-cur>01</span> / {pad(items.length)}</p>
+    </header>
+
+    <!-- one persistent word: its letters change in place as you scroll (built by story.ts) -->
+    <div class="wordline" data-wordline aria-hidden="true"></div>
+    <div class="ghost" data-ghost aria-hidden="true"></div>
+
+    <div class="scenes">
+      {items.map((s) => (
+        <article class="scene" data-scene data-word={s.label} aria-label={s.label}>
+          <h3 class="word-static">{s.label}</h3>
+          <p class="line">{s.line[lang]}</p>
+          <div class="touch">
+            {s.touches.length ? (
+              <>
+                <p class="mono small">{t.touches}</p>
+                <ul>
+                  {s.touches.map((n) => (
+                    <li>{n.slug ? <a href={`/${lang}/${n.slug}/`}>{n.label[lang]}</a> : <span>{n.label[lang]}</span>}<span class="mono small kind">{ui[lang].kind1[n.kind]}</span></li>
+                  ))}
+                </ul>
+              </>
+            ) : (<p class="none">{t.none}</p>)}
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <nav class="rail" aria-label={t.kicker}>
+      {items.map((s) => <button type="button" data-tick aria-label={`${t.jump} ${s.label}`}><span></span></button>)}
+    </nav>
+    <p class="hint mono" data-hint aria-hidden="true">{t.scroll} ↓</p>
+  </div>
+</section>
+
+<style>
+  .story { --fs: clamp(3rem, 13.4vw, 14.5rem); --wh: calc(var(--fs) * 1.22); position: relative; height: calc(var(--n) * 80svh + 100svh); border-top: 1px solid var(--line); background: var(--white); }
+  .stage { position: sticky; top: 0; height: 100svh; overflow: hidden; padding-top: 3.4rem; }
+  .top { position: absolute; left: var(--gutter); right: var(--gutter); top: 4.6rem; display: flex; justify-content: space-between; z-index: 4; }
+  .kicker { margin: 0; font-weight: 400; color: var(--blue); }
+  .count { margin: 0; color: var(--muted); }
+
+  /* the persistent word */
+  .wordline { position: absolute; left: var(--gutter); top: calc(50% - var(--wh) * .62 - 1.4rem); height: var(--wh); width: 100%; font-family: var(--font-name); font-weight: 800; font-size: var(--fs); line-height: var(--wh); letter-spacing: -0.045em; text-transform: lowercase; z-index: 1; white-space: nowrap; pointer-events: none; }
+  /* each letter lives in its own window: clipped top and bottom only, never at the sides */
+  .wordline { --d: calc(var(--wh) / 2); }
+  .wordline :global(.cell) { position: absolute; left: 0; top: 0; width: 1px; height: 100%; perspective: calc(var(--wh) * 2); perspective-origin: .3em 50%; will-change: transform; }
+  .wordline :global(.box), .ghost :global(.box) { position: absolute; inset: 0; transform-style: preserve-3d; will-change: transform; }
+  .wordline :global(.ch) { --p: 0; position: absolute; left: 0; top: 0; display: block; backface-visibility: hidden; --k: 1; color: color-mix(in srgb, var(--blue) calc(var(--k) * 100%), var(--white)); -webkit-text-stroke: 3px color-mix(in srgb, var(--blue) calc(var(--k) * 100%), var(--white)); }
+  .wordline :global(.ch::after) { content: attr(data-c); position: absolute; left: 0; top: 0; color: color-mix(in srgb, var(--blue) calc(var(--p) * var(--k) * 100%), var(--white)); -webkit-text-stroke: 0; }
+  .wordline :global(.ch:first-child), .ghost :global(.ch:first-child) { transform: translateZ(var(--d)) translateX(var(--x, 0px)); }
+  .wordline :global(.ch:last-child), .ghost :global(.ch:last-child) { transform: rotateX(-90deg) translateZ(var(--d)) translateX(var(--x, 0px)); }
+  .wordline :global(.probe) { position: absolute; visibility: hidden; pointer-events: none; display: inline-block; }
+
+  /* ghost numeral, rolling in place too */
+  .ghost { position: absolute; right: calc(var(--gutter) + 1.5rem); bottom: 1.6rem; display: flex; height: clamp(8rem, 30vw, 30rem); font-weight: 800; font-size: clamp(8rem, 30vw, 30rem); line-height: 1; letter-spacing: -0.06em; font-family: var(--font-name); font-variant-numeric: tabular-nums; pointer-events: none; z-index: 0; }
+  .ghost { --d: calc(clamp(8rem, 30vw, 30rem) / 2); }
+  .ghost :global(.cell) { position: relative; display: block; height: 100%; perspective: calc(var(--d) * 4); }
+  .ghost :global(.ch) { position: absolute; left: 0; top: 0; backface-visibility: hidden; color: color-mix(in srgb, var(--blue) 24%, var(--white)); -webkit-text-stroke: 3px color-mix(in srgb, var(--blue) 24%, var(--white)); }
+  .ghost :global(.ch::after) { content: attr(data-c); position: absolute; left: 0; top: 0; color: var(--white); -webkit-text-stroke: 0; }
+
+  .scenes { position: absolute; inset: 0; }
+  .scene { position: absolute; inset: 0; pointer-events: none; }
+  .scene > * { pointer-events: auto; }
+  .word-static { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; margin: 0; }
+  .line { position: absolute; left: var(--gutter); top: calc(50% + var(--wh) * .38 - 1.4rem + 1.1rem); margin: 0; max-width: 22ch; font-size: clamp(1.4rem, 1rem + 1.8vw, 2.6rem); line-height: 1.1; letter-spacing: -0.025em; font-weight: 500; z-index: 1; opacity: var(--line, 0); transform: translateY(calc((1 - var(--line, 0)) * 16px)); }
+  .touch { position: absolute; left: var(--gutter); bottom: 2.6rem; z-index: 1; opacity: var(--line, 0); }
+  .touch .small { margin: 0 0 .3rem; color: var(--muted); }
+  .touch ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .2rem 1.6rem; }
+  .touch li { display: flex; align-items: baseline; gap: .5rem; font-size: var(--step-1); font-weight: 600; letter-spacing: -0.02em; }
+  .touch a { color: var(--blue); text-decoration: none; border-bottom: 1px solid var(--blue); }
+  .touch a:hover { color: var(--black); border-color: var(--black); }
+  .touch .kind { color: var(--muted); }
+  .none { margin: 0; color: var(--muted); font-size: var(--step-0); }
+
+  .rail { position: absolute; right: calc(var(--gutter) * .6); top: 50%; translate: 0 -50%; display: flex; flex-direction: column; gap: .15rem; z-index: 5; }
+  .rail button { width: 1.6rem; height: 1.15rem; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center end; }
+  .rail span { display: block; height: 1.5px; width: .7rem; background: var(--black); opacity: .28; transition: width .35s var(--ease), opacity .3s, background .3s; }
+  .rail button:hover span { opacity: .8; width: 1.1rem; }
+  .rail button[aria-current='true'] span { width: 1.5rem; opacity: 1; background: var(--blue); }
+  .rail button:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
+  .hint { position: absolute; left: 50%; translate: -50% 0; bottom: 1rem; margin: 0; color: var(--muted); z-index: 4; transition: opacity .4s; }
+  .hint.gone { opacity: 0; }
+
+  /* reduced motion: no pinning, no rolling; a calm stack of scenes with static words */
+  @media (prefers-reduced-motion: reduce) {
+    .story { height: auto; }
+    .stage { position: static; height: auto; overflow: visible; padding: 5rem 0 2rem; }
+    .wordline, .ghost, .rail, .hint, .count { display: none; }
+    .scenes { position: static; }
+    .scene { position: relative; inset: auto; min-height: 70svh; border-top: 1px solid var(--line); padding: 3rem var(--gutter) 6rem; display: flex; flex-direction: column; justify-content: center; gap: 1.2rem; pointer-events: auto; }
+    .word-static { position: static; width: auto; height: auto; clip-path: none; overflow: visible; font-family: var(--font-name); font-weight: 800; font-size: var(--fs); line-height: 1; letter-spacing: -0.045em; color: var(--blue); text-transform: lowercase; }
+    .line, .touch { position: static; opacity: 1; transform: none; }
+    .top { position: static; padding: 0 var(--gutter) 1rem; }
+  }
+  @media (max-width: 640px) { .story { --fs: clamp(2.6rem, 16vw, 6rem); } .line { max-width: 18ch; } .rail { right: .1rem; } }
+</style>
